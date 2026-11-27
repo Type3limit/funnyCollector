@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS posts (
   channel      TEXT NOT NULL,
   published_at INTEGER NOT NULL,
   ingested_at  INTEGER NOT NULL,
-  hidden       INTEGER NOT NULL,
+  hidden       INTEGER NOT NULL,         -- 1 = 永不下发（isHidden || nsfw ≥ 2）
   nsfw         INTEGER NOT NULL,
   funny        REAL NOT NULL,
   engagement   REAL NOT NULL,
@@ -25,7 +25,9 @@ CREATE INDEX IF NOT EXISTS posts_best    ON posts(hot DESC, id) WHERE hidden = 0
 CREATE INDEX IF NOT EXISTS posts_latest  ON posts(published_at DESC, id) WHERE hidden = 0;
 CREATE INDEX IF NOT EXISTS posts_fav     ON posts(fav_at DESC, id) WHERE fav_at IS NOT NULL;
 CREATE INDEX IF NOT EXISTS posts_channel ON posts(source, channel, published_at);
-CREATE INDEX IF NOT EXISTS posts_nsfw    ON posts(nsfw);
+DROP INDEX IF EXISTS posts_nsfw;
+-- 公开站点：老库里 nsfw ≥ 2 的帖子一并标为不下发
+UPDATE posts SET hidden = 1 WHERE nsfw >= 2 AND hidden = 0;
 -- 偏好计数：kind 'c' = 频道 key（source/channel），'t' = 标签
 CREATE TABLE IF NOT EXISTS prefs (
   kind TEXT NOT NULL,
@@ -40,6 +42,9 @@ CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL) WITHOUT RO
 
 /** hidden := ai.ad || ai.politics || ai.tragedy || ai.gore */
 export const isHidden = (ai) => Boolean(ai.ad || ai.politics || ai.tragedy || ai.gore);
+
+/** 站点公开且服务器在大陆：hidden 与 nsfw ≥ 2（色情 / 露骨）都永不下发。 */
+export const isWithheld = (ai) => isHidden(ai) || ai.nsfw >= 2;
 
 export const TABS = Object.freeze(['best', 'latest', 'fav']);
 const ORDER_COL = { best: 'hot', latest: 'published_at', fav: 'fav_at' };
@@ -165,7 +170,7 @@ export class FeedDb {
           channel: post.channel,
           publishedAt: post.publishedAt,
           now,
-          hidden: isHidden(post.ai) ? 1 : 0,
+          hidden: isWithheld(post.ai) ? 1 : 0,
           nsfw: post.ai.nsfw,
           funny: post.ai.funny,
           engagement: post.engagement,
@@ -193,18 +198,17 @@ export class FeedDb {
   }
 
   /**
-   * @param {{tab: 'best'|'latest'|'fav', source?: string, channel?: string, nsfw: boolean, limit: number, cursor?: {k: number, id: string}|null}} q
+   * @param {{tab: 'best'|'latest'|'fav', source?: string, channel?: string, limit: number, cursor?: {k: number, id: string}|null}} q
    * @returns {{items: string[], nextCursor: string|null}} items 为 FeedItem 的 JSON 文本
    */
   feed(q) {
     const col = ORDER_COL[q.tab];
-    const key = `${q.tab}|${q.source ? 1 : 0}|${q.channel ? 1 : 0}|${q.nsfw ? 1 : 0}|${q.cursor ? 1 : 0}`;
+    const key = `${q.tab}|${q.source ? 1 : 0}|${q.channel ? 1 : 0}|${q.cursor ? 1 : 0}`;
     let stmt = this.feedStmts.get(key);
     if (!stmt) {
       const where = ['hidden = 0'];
       if (q.tab === 'best') where.push('seen = 0', 'funny >= 5');
       if (q.tab === 'fav') where.push('fav_at IS NOT NULL');
-      if (!q.nsfw) where.push('nsfw < 2');
       if (q.source) where.push('source = $source');
       if (q.channel) where.push('channel = $channel');
       if (q.cursor) where.push(`(${col} < $k OR (${col} = $k AND id > $id))`);
@@ -227,11 +231,10 @@ export class FeedDb {
     return { items, nextCursor: more ? encodeCursor(q.tab, last.k, last.id) : null };
   }
 
-  /** @param {boolean} nsfw */
-  channels(nsfw) {
+  channels() {
     return this.db
       .prepare(`SELECT source, channel, COUNT(*) AS total, SUM(seen = 0) AS unseen FROM posts
-        WHERE hidden = 0 ${nsfw ? '' : 'AND nsfw < 2'} GROUP BY source, channel ORDER BY total DESC, source, channel`)
+        WHERE hidden = 0 GROUP BY source, channel ORDER BY total DESC, source, channel`)
       .all()
       .map((r) => ({ source: r.source, channel: r.channel, total: r.total, unseen: r.unseen ?? 0 }));
   }

@@ -315,7 +315,9 @@ export async function main(argv = process.argv.slice(2)) {
       if (!cfg.enabled && !args.source) continue;
       const slog = logger(name);
       const run = state.getRun(name);
-      if (!args.force && run.last_run_at && Date.now() - run.last_run_at < (cfg.intervalMin ?? 60) * 60_000) {
+      const intervalMs = (cfg.intervalMin ?? 60) * 60_000;
+      // 计划任务按固定周期触发：留 1 分钟余量，免得启动时间的抖动让到点的源被跳过一轮
+      if (!args.force && run.last_run_at && Date.now() - run.last_run_at < intervalMs - 60_000) {
         slog(`距上次运行不足 ${cfg.intervalMin ?? 60} 分钟，跳过（--force 可忽略）`);
         continue;
       }

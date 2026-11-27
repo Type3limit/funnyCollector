@@ -11,6 +11,7 @@
     "collect": "node src/collector/run.js",
     "server": "node src/server/index.js",
     "tg:login": "node scripts/tg-login.js",
+    "tg:login:desktop": "node scripts/tg-login.js --desktop",
     "test": "node --test"
   },
   "dependencies": {

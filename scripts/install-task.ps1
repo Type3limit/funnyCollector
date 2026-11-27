@@ -1,6 +1,6 @@
 # Registers the Windows scheduled task "FunnyCollector": runs the collector every N minutes, no console window.
-# Usage: pwsh -File scripts/install-task.ps1 [-Minutes 15]      Remove: Unregister-ScheduledTask FunnyCollector
-param([int]$Minutes = 15)
+# Usage: pwsh -File scripts/install-task.ps1 [-Minutes 5]      Remove: Unregister-ScheduledTask FunnyCollector
+param([int]$Minutes = 5)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $node = (Get-Command node).Source

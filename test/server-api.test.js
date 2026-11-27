@@ -7,17 +7,16 @@ import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../src/server/app.js';
+import { FeedDb } from '../src/server/db.js';
 
 const TEMPLATE = JSON.parse(readFileSync(new URL('./fixtures/server-post.json', import.meta.url), 'utf8'));
 const TOKEN = 'ingest-token';
-const PASSWORD = 'view-pass';
 const T0 = 1_764_200_000_000;
 const HOUR = 3_600_000;
 
 let app;
 let dataDir;
 let baseUrl;
-let cookie;
 
 /** 由模板生成一条合法 Post。 */
 function makePost(n, { channel = '每日沙雕墙', publishedAt = T0 + n * HOUR, ai = {}, ...rest } = {}) {
@@ -43,8 +42,11 @@ async function ingest(posts) {
   return res.json();
 }
 
+/** 查看端请求：公开，不带任何 cookie；顺便确认服务端从不下发 cookie。 */
 async function view(p, opts = {}) {
-  return req(p, { ...opts, headers: { Cookie: cookie, ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...opts.headers } });
+  const res = await req(p, { ...opts, headers: { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...opts.headers } });
+  assert.equal(res.headers.get('set-cookie'), null);
+  return res;
 }
 
 async function feed(query) {
@@ -61,9 +63,7 @@ before(async () => {
   dataDir = await mkdtemp(path.join(os.tmpdir(), 'fc-server-test-'));
   app = createApp({
     dataDir,
-    viewPassword: PASSWORD,
     ingestToken: TOKEN,
-    cookieSecret: 'cookie-secret',
     hotDebounceMs: 0,
     log: { log() {}, error() {} },
   });
@@ -77,60 +77,41 @@ after(async () => {
   await rm(dataDir, { recursive: true, force: true });
 });
 
-test('viewer endpoints need a session; static pages do not', async () => {
-  for (const p of ['/api/feed', '/api/me', '/api/channels', '/api/stats', `/media/${'a'.repeat(40)}.webp`]) {
-    const res = await req(p);
-    assert.equal(res.status, 401, p);
-    assert.equal(typeof (await res.json()).error, 'string');
+test('viewer API, media and static pages are public (no cookie)', async () => {
+  for (const p of ['/api/feed', '/api/channels', '/api/stats']) {
+    const res = await view(p);
+    assert.equal(res.status, 200, p);
+    await res.json();
   }
-  assert.equal((await req('/api/seen', { method: 'POST', body: '{"ids":[]}' })).status, 401);
-  const page = await req('/');
+  assert.equal((await view('/api/seen', { method: 'POST', body: '{"ids":[]}' })).status, 204);
+  assert.equal((await view('/api/feedback', { method: 'POST', body: '{"id":"telegram:none","action":"up"}' })).status, 404);
+  const page = await view('/');
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-type'), /text\/html/);
   assert.equal(page.headers.get('cache-control'), 'no-cache');
   const etag = page.headers.get('etag');
   assert.ok(etag);
-  await page.arrayBuffer();
+  assert.doesNotMatch(await page.text(), /password|登录/);
   assert.equal((await req('/', { headers: { 'If-None-Match': etag } })).status, 304);
   assert.equal((await req('/app.js')).status, 200);
   assert.equal((await req('/../package.json')).status, 404);
   assert.equal((await req('/%2e%2e%2fpackage.json')).status, 404);
 });
 
-test('login: wrong password 401, right password sets cookie, throttle 429', async () => {
-  const bad = await req('/api/login', { method: 'POST', body: JSON.stringify({ password: 'nope' }) });
-  assert.equal(bad.status, 401);
-  const ok = await req('/api/login', {
-    method: 'POST',
-    body: JSON.stringify({ password: PASSWORD }),
-    headers: { 'X-Forwarded-Prefix': '/fun', 'X-Forwarded-Proto': 'https' },
-  });
-  assert.equal(ok.status, 204);
-  const setCookie = ok.headers.get('set-cookie');
-  assert.match(setCookie, /^fc_session=v1\./);
-  assert.match(setCookie, /HttpOnly/);
-  assert.match(setCookie, /SameSite=Lax/);
-  assert.match(setCookie, /Secure/);
-  assert.match(setCookie, /Path=\/fun;/);
-  assert.match(setCookie, /Max-Age=15552000/);
-  cookie = setCookie.split(';')[0];
-  assert.equal((await view('/api/me')).status, 200);
-  assert.equal((await req('/api/me', { headers: { Cookie: `${cookie}x` } })).status, 401);
-
-  const attacker = { 'X-Real-IP': '10.9.9.9' };
-  for (let i = 0; i < 10; i++) {
-    const r = await req('/api/login', { method: 'POST', headers: attacker, body: JSON.stringify({ password: `x${i}` }) });
-    assert.equal(r.status, 401);
+test('login / logout / me routes are gone', async () => {
+  for (const [p, method] of [['/api/login', 'POST'], ['/api/logout', 'POST'], ['/api/me', 'GET']]) {
+    assert.equal((await req(p, { method, body: method === 'POST' ? '{}' : undefined })).status, 404, p);
   }
-  const blocked = await req('/api/login', { method: 'POST', headers: attacker, body: JSON.stringify({ password: PASSWORD }) });
-  assert.equal(blocked.status, 429);
 });
 
-test('ingest needs the bearer token', async () => {
+test('ingest still needs the bearer token', async () => {
   const res = await req('/api/ingest/posts', { method: 'POST', body: '{"posts":[]}' });
   assert.equal(res.status, 401);
   const wrong = await req('/api/ingest/posts', { method: 'POST', headers: { Authorization: 'Bearer nope' }, body: '{"posts":[]}' });
   assert.equal(wrong.status, 401);
+  const name = `${'e'.repeat(40)}.webp`;
+  assert.equal((await req(`/api/ingest/media/${name}`, { method: 'HEAD' })).status, 401);
+  assert.equal((await req(`/api/ingest/media/${name}`, { method: 'PUT', body: 'x' })).status, 401);
 });
 
 test('media: sha mismatch 400, then 201, then 200; HEAD; Range 206; 304; 416', async () => {
@@ -152,7 +133,7 @@ test('media: sha mismatch 400, then 201, then 200; HEAD; Range 206; 304; 416', a
   const full = await view(`/media/${name}`);
   assert.equal(full.status, 200);
   assert.equal(full.headers.get('content-type'), 'video/mp4');
-  assert.equal(full.headers.get('cache-control'), 'private, max-age=31536000, immutable');
+  assert.equal(full.headers.get('cache-control'), 'public, max-age=31536000, immutable');
   assert.equal(full.headers.get('etag'), `"${sha}"`);
   assert.deepEqual(Buffer.from(await full.arrayBuffer()), bytes);
 
@@ -195,21 +176,22 @@ test('post validation rejects bad posts and upserts good ones', async () => {
   const big = await req('/api/ingest/posts', { method: 'POST', headers: ingestHeaders, body: `{"posts":[],"pad":"${'x'.repeat(9 * 1024 * 1024)}"}` });
   assert.equal(big.status, 413);
   // 服务还活着
-  assert.equal((await view('/api/me')).status, 200);
+  assert.equal((await view('/api/stats')).status, 200);
 });
 
-test('feed tabs, nsfw filter and hidden exclusion', async () => {
+test('feed tabs; hidden and nsfw ≥ 2 are never served', async () => {
   const ch = '过滤频道';
   const posts = {
     funny: makePost(1, { channel: ch, ai: { funny: 8 } }),
     meh: makePost(2, { channel: ch, ai: { funny: 3 } }),
     porn: makePost(3, { channel: ch, ai: { funny: 9, nsfw: 2 } }),
+    explicit: makePost(7, { channel: ch, ai: { funny: 9, nsfw: 3 } }),
     spicy: makePost(4, { channel: ch, ai: { funny: 6, nsfw: 1 } }),
     ad: makePost(5, { channel: ch, ai: { funny: 9, ad: true } }),
     gore: makePost(6, { channel: ch, ai: { funny: 9, gore: true } }),
   };
   const r = await ingest(Object.values(posts));
-  assert.equal(r.upserted, 6);
+  assert.equal(r.upserted, 7);
   const q = { source: 'telegram', channel: ch };
 
   const best = await feed({ ...q, tab: 'best' });
@@ -220,13 +202,14 @@ test('feed tabs, nsfw filter and hidden exclusion', async () => {
   assert.equal(first.seen, false);
   assert.equal(first.text, posts.funny.text);
 
+  // nsfw=1 只会被忽略：nsfw ≥ 2 在任何 tab 都拿不到
   const bestNsfw = await feed({ ...q, tab: 'best', nsfw: '1' });
-  assert.deepEqual(new Set(ids(bestNsfw.items)), new Set([posts.funny.id, posts.spicy.id, posts.porn.id]));
+  assert.deepEqual(new Set(ids(bestNsfw.items)), new Set([posts.funny.id, posts.spicy.id]));
 
   const latest = await feed({ ...q, tab: 'latest' });
   assert.deepEqual(ids(latest.items), [posts.spicy.id, posts.meh.id, posts.funny.id]);
-  const latestNsfw = await feed({ ...q, tab: 'latest', nsfw: '1' });
-  assert.deepEqual(ids(latestNsfw.items), [posts.spicy.id, posts.porn.id, posts.meh.id, posts.funny.id]);
+  assert.deepEqual(ids((await feed({ ...q, tab: 'latest', nsfw: '1' })).items), ids(latest.items));
+  assert.deepEqual(ids((await feed({ tab: 'latest', limit: '100', nsfw: '1' })).items).filter((id) => id === posts.porn.id || id === posts.explicit.id), []);
 
   assert.deepEqual((await feed({ ...q, tab: 'fav' })).items, []);
   assert.equal((await post('/api/feedback', { id: posts.meh.id, action: 'fav' })).status, 204);
@@ -236,12 +219,21 @@ test('feed tabs, nsfw filter and hidden exclusion', async () => {
   assert.ok(fav.items.every((i) => i.feedback.fav));
   assert.equal((await post('/api/feedback', { id: posts.meh.id, action: 'unfav' })).status, 204);
   assert.deepEqual(ids((await feed({ ...q, tab: 'fav' })).items), [posts.funny.id]);
+  // 收藏了 nsfw ≥ 2 的帖子也不会在收藏里出现
+  assert.equal((await post('/api/feedback', { id: posts.porn.id, action: 'fav' })).status, 204);
+  assert.deepEqual(ids((await feed({ ...q, tab: 'fav', nsfw: '1' })).items), [posts.funny.id]);
 
   const channels = await (await view('/api/channels')).json();
   const mine = channels.find((c) => c.channel === ch);
   assert.deepEqual(mine, { source: 'telegram', channel: ch, total: 3, unseen: 3 });
   const channelsNsfw = await (await view('/api/channels?nsfw=1')).json();
-  assert.equal(channelsNsfw.find((c) => c.channel === ch).total, 4);
+  assert.deepEqual(channelsNsfw.find((c) => c.channel === ch), mine);
+
+  // 老库里 hidden=0 的 nsfw ≥ 2 行，重新打开数据库时补标为不下发
+  app.db.db.prepare('UPDATE posts SET hidden = 0 WHERE id = ?').run(posts.porn.id);
+  assert.ok(ids((await feed({ ...q, tab: 'latest' })).items).includes(posts.porn.id));
+  new FeedDb(path.join(dataDir, 'fun.db'), { halfLifeHours: 72 }).close();
+  assert.deepEqual(ids((await feed({ ...q, tab: 'latest' })).items), ids(latest.items));
 
   for (const bad of ['tab=nope', 'limit=0', 'limit=abc', 'cursor=zzz', `tab=best&cursor=${Buffer.from('["latest",1,"x"]').toString('base64url')}`]) {
     const res = await view(`/api/feed?${bad}`);
@@ -355,10 +347,7 @@ test('retention drops old non-favourite posts and orphan media', async () => {
   await stat(orphanNew);
 });
 
-test('logout clears the cookie', async () => {
-  const res = await view('/api/logout', { method: 'POST' });
-  assert.equal(res.status, 204);
-  assert.match(res.headers.get('set-cookie'), /Max-Age=0/);
+test('unknown routes 404, wrong methods 405', async () => {
   assert.equal((await req('/api/nope')).status, 404);
-  assert.equal((await req('/api/login', { method: 'GET' })).status, 405);
+  assert.equal((await req('/api/feed', { method: 'POST', body: '{}' })).status, 405);
 });

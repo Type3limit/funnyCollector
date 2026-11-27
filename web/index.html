@@ -32,25 +32,14 @@
 
     <div class="settings" id="settings" hidden>
       <label class="setting"><input type="checkbox" data-setting="stealth"><span><b>摸鱼模式</b><small>所有图片视频先模糊，悬停 / 点一下才显示；视频静音</small></span></label>
-      <label class="setting"><input type="checkbox" data-setting="nsfw"><span><b>显示 NSFW</b><small>包含色情内容（依然先模糊）</small></span></label>
       <label class="setting"><input type="checkbox" data-setting="disguise"><span><b>伪装标题</b><small>标签页显示成「工作簿1 - Excel」</small></span></label>
-      <div class="setting-foot"><span id="stats-line"></span><button type="button" class="link-btn" id="btn-logout">退出登录</button></div>
+      <div class="setting-foot"><span id="stats-line"></span></div>
     </div>
 
     <main id="feed" class="feed" aria-live="polite"></main>
     <div id="feed-status" class="feed-status"></div>
     <div id="sentinel" class="sentinel"></div>
   </div>
-
-  <section id="login" class="login" hidden>
-    <form id="login-form" class="login-card">
-      <div class="login-logo">乐</div>
-      <h2>乐子收集器</h2>
-      <input id="login-password" type="password" autocomplete="current-password" placeholder="访问密码" required>
-      <button type="submit" class="primary-btn">进入</button>
-      <p id="login-error" class="login-error" role="alert"></p>
-    </form>
-  </section>
 
   <div id="lightbox" class="lightbox" hidden>
     <img id="lb-img" alt="">

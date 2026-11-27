@@ -231,9 +231,11 @@ export function parseSocksProxy(url) {
 
 /**
  * 建一个 GramJS 客户端（tg-login.js 也复用）。
- * @param {{apiId: number, apiHash: string, session?: string, socks?: string, retries?: number}} opts
+ * device 是上报给 Telegram 的设备信息（App「设备」列表里显示的那行），默认标成 funnyCollector 方便辨认。
+ * @param {{apiId: number, apiHash: string, session?: string, socks?: string, retries?: number,
+ *   device?: {deviceModel?: string, systemVersion?: string, appVersion?: string}}} opts
  */
-export async function createClient({ apiId, apiHash, session = '', socks, retries = 3 }) {
+export async function createClient({ apiId, apiHash, session = '', socks, retries = 3, device = {} }) {
   const { TelegramClient } = await import('telegram');
   const { StringSession } = await import('telegram/sessions/index.js');
   const { Logger, LogLevel } = await import('telegram/extensions/Logger.js');
@@ -242,6 +244,9 @@ export async function createClient({ apiId, apiHash, session = '', socks, retrie
     proxy: parseSocksProxy(socks),
     baseLogger: new Logger(LogLevel.NONE),
     floodSleepThreshold: FLOOD_SLEEP_MAX_S, // ≤60s 的 FloodWait 由 GramJS 自动等待，更长的抛错
+    deviceModel: 'funnyCollector',
+    appVersion: '1.0',
+    ...device,
   });
   return client;
 }

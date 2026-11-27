@@ -23,7 +23,7 @@
   "sources": {
     "telegram": {
       "enabled": true,
-      "intervalMin": 20,
+      "intervalMin": 5,
       "proxy": true,
       "channels": [
         { "username": "woshadiao", "name": "每日沙雕墙" },
@@ -35,7 +35,7 @@
     },
     "bilibili": {
       "enabled": true,
-      "intervalMin": 120,
+      "intervalMin": 5,
       "proxy": false,
       "rankings": [
         { "rid": 1007, "name": "鬼畜" },
@@ -46,7 +46,7 @@
     },
     "hotlist": {
       "enabled": true,
-      "intervalMin": 60,
+      "intervalMin": 5,
       "proxy": false,
       "providers": ["zhihu", "baidu", "weibo"],
       "minFunny": 5,
@@ -54,14 +54,14 @@
     },
     "tieba": {
       "enabled": true,
-      "intervalMin": 60,
+      "intervalMin": 5,
       "proxy": false,
       "forums": ["弱智", "孙笑川"],
       "bduss": ""
     },
     "x": {
       "enabled": false,
-      "intervalMin": 60,
+      "intervalMin": 15,
       "proxy": true,
       "authToken": "",
       "ct0": "",

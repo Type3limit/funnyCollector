@@ -1,10 +1,10 @@
 # 乐子收集器 funnyCollector
 
-从 Telegram 频道、B站、贴吧、热榜、X 抓段子 / 梗图 / 离谱新闻，用本机大模型（`devin/swe-2-1`）判定好不好笑、打标签、写梗解释、过滤广告 / 灾难 / NSFW，推到 **https://nasbridge.online/fun/**，手机、公司电脑打开就是朋友圈式信息流。
+从 Telegram 频道、B站、贴吧、热榜、X 抓段子 / 梗图 / 离谱新闻，用本机大模型（`devin/swe-2-1`）判定好不好笑、打标签、写梗解释、过滤广告 / 灾难 / NSFW，推到 **https://nasbridge.online/fun/**（公开，无需登录），手机、公司电脑打开就是朋友圈式信息流。
 
 ```mermaid
 flowchart LR
-  subgraph PC[Windows 本机 · 每 15 分钟]
+  subgraph PC[Windows 本机 · 每 5 分钟]
     S[各来源适配器] --> M[媒体落地<br/>WebP + 缩略图 + dHash]
     M --> D[去重 + 互动分位]
     D --> L[LLM 判定<br/>127.0.0.1:3425]
@@ -34,34 +34,35 @@ npm install
 cp config/collector.example.json config/collector.json   # 填 server.ingestToken
 node src/collector/run.js --dry-run --force --source=bilibili --limit=5   # 试跑，不推送，结果写 data/dry-run.json
 node src/collector/run.js                                               # 正式跑：按各源 intervalMin 决定跑哪些
-pwsh -File scripts/install-task.ps1                                     # 注册计划任务：每 15 分钟一次，无窗口
+pwsh -File scripts/install-task.ps1                                     # 注册计划任务：每 5 分钟一次，无窗口
 ```
 
 - `server.ingestToken` = 服务器 `~/funny-collector-data/.env` 里的 `INGEST_TOKEN`。
-- 参数：`--dry-run`、`--source=<名>`、`--force`（忽略间隔）、`--limit=<n>`（每源每次最多处理条数）。
+- 参数：`--dry-run`、`--source=<名>`、`--force`（忽略间隔）、`--limit=<n>`（每源每次最多处理条数）。各源的抓取间隔是配置里的 `intervalMin`：X 15 分钟（Cookie 登录的账号抓太勤容易被风控），其余 5 分钟。
 - 日志：`data/collector.log`；状态库：`data/collector.db`（`--dry-run` 用独立的 `data/collector.dry-run.db`）；登录态：`.secrets/`（都不进 git）。
 
 ### 判定与筛选
 
-每条内容交给 `devin/swe-2-1`（图片压到 768px 以内，视频取 2×2 帧拼图）输出：乐子分 0–10、类型、标签、一句话概括、梗解释（需要背景才 get 到时才写）、NSFW 等级、血腥 / 政治 / 灾难 / 广告标记。广告、政治、灾难、血腥不进信息流；热榜标题低于 `minFunny`（默认 5）直接丢弃。图片 dHash 和文本哈希做 30 天去重，同一张梗图被多个来源搬运只留一份。
+每条内容交给 `devin/swe-2-1`（图片压到 768px 以内，视频取 2×2 帧拼图）输出：乐子分 0–10、类型、标签、一句话概括、梗解释（需要背景才 get 到时才写）、NSFW 等级、血腥 / 政治 / 灾难 / 广告标记。广告、政治、灾难、血腥、色情（NSFW ≥ 2）不进信息流；热榜标题低于 `minFunny`（默认 5）直接丢弃。图片 dHash 和文本哈希做 30 天去重，同一张梗图被多个来源搬运只留一份。
 
 ## 来源与登录
 
 | 来源 | 现状 | 需要你做的 |
 |---|---|---|
-| Telegram @woshadiao 每日沙雕墙 | 免登录（t.me/s 网页预览） | 无 |
-| Telegram @wtmsd 奇闻异录与沙雕时刻 | 频道关了网页预览，必须登录 | 见下方 Telegram |
+| Telegram @woshadiao 每日沙雕墙 | 已登录，走 MTProto（没登录时退回 t.me/s 网页预览） | 无 |
+| Telegram @wtmsd 奇闻异录与沙雕时刻 | 已登录，走 MTProto（这个频道关了网页预览，必须登录） | 无 |
 | B站 鬼畜 / 动物排行（rid 1007 / 1024） | 免登录；热评接口请求太密会被 412 限流，单次最多 40 次、遇 412 本轮停 | 无 |
 | 贴吧 弱智吧 / 孙笑川吧 | 免登录（安卓客户端接口），每吧每次约 12 帖 | 被拦时填 `sources.tieba.bduss` |
 | 热榜 知乎 / 百度 | 免登录 | 无 |
 | 热榜 微博热搜 | 没 Cookie 返回 403，自动跳过 | 填 `sources.hotlist.weiboCookie` |
 | X | 默认关闭 | 见下方 X |
 
-**Telegram**（登录后两个频道都改走 MTProto，能拿到投稿评论区热评）
+**Telegram**（已完成）：会话 `.secrets/telegram.session` 是用本机 Telegram Desktop 的登录态批准出来的独立会话，不需要验证码，也不用申请 api_id。
 
-1. 打开 https://my.telegram.org 用手机号登录（验证码发到 Telegram App 里）→ API development tools，App title / Short name 随便填，Platform 选 Desktop，记下 api_id 和 api_hash。
-2. 确认 Clash 开着（`127.0.0.1:7890`），在仓库根目录运行 `npm run tg:login`，依次输入 api_id、api_hash（会写进 `config/collector.json`）、带 `+86` 的手机号、App 里收到的验证码，开了两步验证再输密码。
-3. 会话存到 `.secrets/telegram.session`（等同登录凭证，别外传；失效了重跑一次）。
+- 原理：`npm run tg:login:desktop` 只读解析 `%APPDATA%\Telegram Desktop\tdata` 拿到桌面端的授权密钥，用它（经同一个 Clash 代理，只连一次）调用 `auth.acceptLoginToken` 批准新会话——相当于用手机扫码登录桌面版；之后采集只用新会话，不再碰桌面端密钥。新会话沿用 Telegram Desktop 的公开 API 凭据（2040）。
+- Telegram「设置 → 设备」里会多一条 **funnyCollector**（Telegram Desktop）。不想用了就终止这一条，**别终止本机 Telegram Desktop 那条**。会话失效时（日志提示需要登录）重跑 `npm run tg:login:desktop`。
+- 桌面端设了本地密码会提示输入；账号开了两步验证会提示输两步验证密码。
+- 能收到验证码的机器也可以用 `npm run tg:login`：手机号 + 验证码登录，需要 https://my.telegram.org → API development tools 申请的 api_id / api_hash。
 
 **X**
 
@@ -75,11 +76,13 @@ pwsh -File scripts/install-task.ps1                                     # 注册
 
 ## 网页
 
-- **精选**：没看过、乐子分 ≥ 5 的内容，按「乐子分 + 互动热度 + 你的偏好」排序并随时间衰减（半衰期 72 小时）；看过的不再出现。**最新**按发布时间；**收藏**是你点过收藏的。
-- **偏好**：好笑 / 不好笑 / 收藏会调整对应频道和标签的权重，越用越贴你的口味。
+网站公开，任何人打开即可浏览，不用登录。已读、好笑 / 不好笑、收藏是全站共享的一份状态，在手机和电脑上刷会互相同步；把链接给别人看的话，别人看过的内容也会从精选里消失。
+
+- **精选**：没看过、乐子分 ≥ 5 的内容，按「乐子分 + 互动热度 + 偏好」排序并随时间衰减（半衰期 72 小时）；看过的不再出现。**最新**按发布时间；**收藏**是点过收藏的。
+- **偏好**：好笑 / 不好笑 / 收藏会调整对应频道和标签的权重，越用越贴口味。
 - **老板键**：`Esc` 一键切到以假乱真的 Excel 表格，再按 `Esc` 回到原来的位置；手机上点顶部表格图标。
-- **设置**（右上角齿轮）：摸鱼模式（所有图片 / 视频先打码，悬停或点一下才显示）、显示 NSFW（默认不显示色情内容，打开后也先打码）、伪装标题（标签页显示「工作簿1 - Excel」）。
-- 擦边内容和源站标了敏感的图默认模糊，点一下才看；九宫格点开是原图，左右切换。
+- **设置**（右上角齿轮）：摸鱼模式（所有图片 / 视频先打码，悬停或点一下才显示）、伪装标题（标签页显示「工作簿1 - Excel」）。
+- 色情内容（NSFW ≥ 2）服务端一律不下发：服务器在国内且网站公开，公开传播这类内容会连累整个 nasbridge.online。擦边内容和源站标了敏感的图默认模糊，点一下才看；九宫格点开是原图，左右切换。
 
 ## 服务端（nasbridge.online）
 
@@ -98,13 +101,9 @@ pwsh -File scripts/install-task.ps1                                     # 注册
 |---|---|
 | `PORT` / `HOST` | 监听地址，默认 `127.0.0.1:18850` |
 | `DATA_DIR` | 数据目录 |
-| `VIEW_PASSWORD` | 网页登录密码 |
-| `INGEST_TOKEN` | 采集端推送用的令牌 |
-| `COOKIE_SECRET` | 登录 Cookie 签名密钥 |
+| `INGEST_TOKEN` | 采集端推送用的令牌（唯一的鉴权） |
 | `RETENTION_DAYS` | 非收藏内容保留天数（默认 30） |
 | `HALF_LIFE_HOURS` | 精选排序的时间半衰期（默认 72） |
-
-改密码：编辑 `.env` 后 `sudo systemctl restart funny-collector`。
 
 ## 测试
 

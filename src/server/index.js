@@ -11,9 +11,8 @@ const num = (key, def) => {
   return v;
 };
 
-const missing = ['VIEW_PASSWORD', 'INGEST_TOKEN', 'COOKIE_SECRET'].filter((k) => !env[k]);
-if (missing.length) {
-  console.error(`缺少环境变量：${missing.join(', ')}`);
+if (!env.INGEST_TOKEN) {
+  console.error('缺少环境变量：INGEST_TOKEN');
   process.exit(1);
 }
 
@@ -23,9 +22,7 @@ const dataDir = path.resolve(env.DATA_DIR || fileURLToPath(new URL('../../data/s
 
 const app = createApp({
   dataDir,
-  viewPassword: env.VIEW_PASSWORD,
   ingestToken: env.INGEST_TOKEN,
-  cookieSecret: env.COOKIE_SECRET,
   retentionDays: num('RETENTION_DAYS', 30),
   halfLifeHours: num('HALF_LIFE_HOURS', 72),
 });

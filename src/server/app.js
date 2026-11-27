@@ -1,4 +1,5 @@
-// HTTP 应用：路由、鉴权、媒体收发、静态文件、保留期清理。index.js 负责读环境变量与监听端口。
+// HTTP 应用：路由、ingest 鉴权、媒体收发、静态文件、保留期清理。index.js 负责读环境变量与监听端口。
+// 查看端是公开的（无登录）；nsfw ≥ 2 的帖子与 hidden 一样永不下发（见 db.js）。
 import { createHash, randomUUID } from 'node:crypto';
 import { createWriteStream, mkdirSync } from 'node:fs';
 import { readdir, rename, rm, stat, unlink } from 'node:fs/promises';
@@ -7,17 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MEDIA_NAME_RE, validatePost } from '../shared/post.js';
-import {
-  COOKIE_NAME,
-  LoginThrottle,
-  SESSION_MS,
-  clientIp,
-  parseCookies,
-  safeEqual,
-  sessionCookie,
-  signSession,
-  verifySession,
-} from './auth.js';
+import { safeEqual } from './auth.js';
 import { FeedDb, TABS, decodeCursor } from './db.js';
 import {
   HttpError,
@@ -53,9 +44,7 @@ const PAGE_HEADERS = {
 /**
  * @typedef {object} AppOptions
  * @property {string} dataDir
- * @property {string} viewPassword
  * @property {string} ingestToken
- * @property {string} cookieSecret
  * @property {number} [halfLifeHours]   默认 72
  * @property {number} [retentionDays]   默认 30
  * @property {string} [webDir]
@@ -67,23 +56,18 @@ const PAGE_HEADERS = {
 export function createApp(opts) {
   const {
     dataDir,
-    viewPassword,
     ingestToken,
-    cookieSecret,
     halfLifeHours = 72,
     retentionDays = 30,
     webDir = DEFAULT_WEB_DIR,
     hotDebounceMs = 10_000,
     log = console,
   } = opts;
-  for (const [k, v] of Object.entries({ viewPassword, ingestToken, cookieSecret })) {
-    if (typeof v !== 'string' || !v) throw new Error(`缺少配置 ${k}`);
-  }
+  if (typeof ingestToken !== 'string' || !ingestToken) throw new Error('缺少配置 ingestToken');
   const mediaDir = path.join(dataDir, 'media');
   const tmpDir = path.join(mediaDir, '.tmp');
   mkdirSync(tmpDir, { recursive: true });
   const db = new FeedDb(path.join(dataDir, 'fun.db'), { halfLifeHours });
-  const throttle = new LoginThrottle();
 
   // ---- hot 重算节流：反馈后至多每 hotDebounceMs 一次 ----
   /** @type {NodeJS.Timeout|null} */
@@ -103,11 +87,7 @@ export function createApp(opts) {
     hotTimer.unref();
   }
 
-  // ---- 鉴权 ----
-  const hasSession = (req) => verifySession(cookieSecret, parseCookies(req.headers.cookie)[COOKIE_NAME]);
-  function requireSession(req) {
-    if (!hasSession(req)) throw new HttpError(401, '未登录');
-  }
+  // ---- 鉴权（只有 ingest 需要） ----
   function requireIngest(req) {
     const m = /^Bearer\s+(.+)$/i.exec(String(req.headers.authorization ?? ''));
     if (!m || !safeEqual(m[1].trim(), ingestToken)) throw new HttpError(401, 'ingest token 无效');
@@ -158,7 +138,7 @@ export function createApp(opts) {
     if (!MEDIA_NAME_RE.test(name)) throw new HttpError(404, '没有这个文件');
     const ok = await sendFile(req, res, path.join(mediaDir, name), {
       contentType: MIME[path.extname(name)] ?? 'application/octet-stream',
-      cacheControl: 'private, max-age=31536000, immutable',
+      cacheControl: 'public, max-age=31536000, immutable',
       etag: `"${name.slice(0, 40)}"`,
       headers: SECURITY_HEADERS,
     });
@@ -195,22 +175,9 @@ export function createApp(opts) {
       tab,
       source: sp.get('source') || undefined,
       channel: sp.get('channel') || undefined,
-      nsfw: sp.get('nsfw') === '1',
       limit,
       cursor,
     };
-  }
-
-  async function login(req, res) {
-    const ip = clientIp(req);
-    if (throttle.blocked(ip)) throw new HttpError(429, '失败次数太多，10 分钟后再试');
-    const body = await readJson(req, MAX_SMALL_BODY);
-    if (!safeEqual(body?.password, viewPassword)) {
-      throttle.fail(ip);
-      throw new HttpError(401, '密码不对');
-    }
-    throttle.reset(ip);
-    sendEmpty(res, 204, { 'Set-Cookie': sessionCookie(req, signSession(cookieSecret), SESSION_MS / 1000) });
   }
 
   async function ingestPosts(req, res) {
@@ -274,37 +241,22 @@ export function createApp(opts) {
 
     if (p.startsWith('/api/')) {
       switch (p) {
-        case '/api/login':
-          requireMethod(req, 'POST');
-          return login(req, res);
-        case '/api/logout':
-          requireMethod(req, 'POST');
-          return sendEmpty(res, 204, { 'Set-Cookie': sessionCookie(req, '', 0) });
-        case '/api/me':
-          requireMethod(req, 'GET');
-          requireSession(req);
-          return sendJson(res, 200, { ok: true });
         case '/api/feed': {
           requireMethod(req, 'GET');
-          requireSession(req);
           const { items, nextCursor } = db.feed(parseFeedQuery(url.searchParams));
           return sendJsonText(res, 200, `{"items":[${items.join(',')}],"nextCursor":${JSON.stringify(nextCursor)}}`);
         }
         case '/api/channels':
           requireMethod(req, 'GET');
-          requireSession(req);
-          return sendJson(res, 200, db.channels(url.searchParams.get('nsfw') === '1'));
+          return sendJson(res, 200, db.channels());
         case '/api/feedback':
           requireMethod(req, 'POST');
-          requireSession(req);
           return feedback(req, res);
         case '/api/seen':
           requireMethod(req, 'POST');
-          requireSession(req);
           return seen(req, res);
         case '/api/stats':
           requireMethod(req, 'GET');
-          requireSession(req);
           return sendJson(res, 200, db.stats());
         default:
           throw new HttpError(404, '没有这个接口');
@@ -312,10 +264,7 @@ export function createApp(opts) {
     }
 
     requireMethod(req, 'GET', 'HEAD');
-    if (p.startsWith('/media/')) {
-      requireSession(req);
-      return getMedia(req, res, p.slice('/media/'.length));
-    }
+    if (p.startsWith('/media/')) return getMedia(req, res, p.slice('/media/'.length));
     return serveStatic(req, res, p);
   }
 

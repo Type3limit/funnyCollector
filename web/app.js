@@ -24,9 +24,10 @@ function h(tag, props, ...children) {
 // ---------------------------------------------------------------- 设置
 
 const SETTINGS_KEY = 'fc.settings';
-const settings = { stealth: false, nsfw: false, disguise: false };
+const settings = { stealth: false, disguise: false };
 try {
-  Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+  const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+  for (const key of Object.keys(settings)) if (typeof saved?.[key] === 'boolean') settings[key] = saved[key];
 } catch {}
 const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 const canHover = matchMedia('(hover: hover)').matches;
@@ -54,8 +55,6 @@ const els = {
   sentinel: $('#sentinel'),
   chips: $('#chips'),
   settings: $('#settings'),
-  login: $('#login'),
-  app: $('#app'),
   lightbox: $('#lightbox'),
   lbImg: $('#lb-img'),
   boss: $('#boss'),
@@ -64,19 +63,12 @@ const els = {
 
 // ---------------------------------------------------------------- API
 
-class AuthError extends Error {}
-
 async function api(path, { method = 'GET', body } = {}) {
   const res = await fetch(path, {
     method,
-    credentials: 'same-origin',
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 401) {
-    showLogin();
-    throw new AuthError('未登录');
-  }
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {
@@ -194,7 +186,7 @@ function renderCard(item) {
         type: 'button',
         class: 'sens-cover',
         onclick: () => card.classList.add('revealed'),
-      }, h('b', {}, ai.nsfw >= 2 ? '🔞 NSFW' : '⚠️ 可能不适宜'), h('span', {}, '点一下查看')),
+      }, h('b', {}, '⚠️ 可能不适宜'), h('span', {}, '点一下查看')),
     );
   }
 
@@ -420,7 +412,7 @@ async function sendFeedback(item, card, action) {
   } catch (err) {
     item.feedback = prev;
     paintActions(item, row);
-    if (!(err instanceof AuthError)) toast(`操作失败：${err.message}`);
+    toast(`操作失败：${err.message}`);
   }
 }
 
@@ -524,7 +516,6 @@ async function loadMore() {
     const params = new URLSearchParams({ tab: state.tab, limit: '20' });
     if (state.source) params.set('source', state.source);
     if (state.channel) params.set('channel', state.channel);
-    if (settings.nsfw) params.set('nsfw', '1');
     if (state.cursor) params.set('cursor', state.cursor);
     const data = await api(`api/feed?${params}`);
     if (gen !== state.gen) return;
@@ -544,7 +535,7 @@ async function loadMore() {
     state.done = !data.nextCursor;
     setStatus(state.done ? (state.items.size ? '— 没有更多了 —' : EMPTY_TEXT[state.tab]) : '');
   } catch (err) {
-    if (gen !== state.gen || err instanceof AuthError) return;
+    if (gen !== state.gen) return;
     setStatus(`加载失败（${err.message}），点此重试`, true);
   } finally {
     if (gen === state.gen) state.loading = false;
@@ -573,7 +564,7 @@ new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && l
 
 async function loadChannels() {
   try {
-    state.channels = await api(`api/channels${settings.nsfw ? '?nsfw=1' : ''}`);
+    state.channels = await api('api/channels');
     renderChips();
   } catch {}
 }
@@ -652,10 +643,6 @@ for (const input of document.querySelectorAll('[data-setting]')) {
     settings[key] = input.checked;
     saveSettings();
     applySettings();
-    if (key === 'nsfw') {
-      resetFeed();
-      loadChannels();
-    }
   });
 }
 
@@ -683,48 +670,6 @@ function applySettings() {
   if (settings.stealth) for (const v of document.querySelectorAll('video')) v.muted = true;
   applyTitle();
 }
-
-$('#btn-logout').addEventListener('click', async () => {
-  await fetch('api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-  toggleSettings(false);
-  showLogin();
-});
-
-// ---------------------------------------------------------------- 登录
-
-function showLogin() {
-  if (!els.login.hidden) return;
-  els.login.hidden = false;
-  els.app.hidden = true;
-  setTimeout(() => $('#login-password').focus(), 0);
-}
-
-$('#login-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const input = $('#login-password');
-  const err = $('#login-error');
-  err.textContent = '';
-  try {
-    const res = await fetch('api/login', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: input.value }),
-    });
-    if (res.status === 204) {
-      input.value = '';
-      els.login.hidden = true;
-      els.app.hidden = false;
-      resetFeed();
-      loadChannels();
-      return;
-    }
-    err.textContent = res.status === 429 ? '失败次数太多，10 分钟后再试' : res.status === 401 ? '密码不对' : `登录失败（HTTP ${res.status}）`;
-  } catch {
-    err.textContent = '网络错误';
-  }
-  input.select();
-});
 
 // ---------------------------------------------------------------- 大图浏览
 
@@ -896,12 +841,5 @@ document.addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- 启动
 
 applySettings();
-(async () => {
-  try {
-    await api('api/me');
-  } catch (err) {
-    if (err instanceof AuthError) return; // 已切到登录页；其它错误交给信息流的重试提示
-  }
-  resetFeed();
-  loadChannels();
-})();
+resetFeed();
+loadChannels();
