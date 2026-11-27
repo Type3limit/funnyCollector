@@ -1,0 +1,13 @@
+{
+  "name": "乐子收集器",
+  "short_name": "乐子",
+  "description": "梗图、段子、离谱新闻的朋友圈",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ededed",
+  "theme_color": "#07c160",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

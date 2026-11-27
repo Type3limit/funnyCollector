@@ -1,0 +1,21 @@
+{
+  "name": "funny-collector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "乐子收集器：从 Telegram / B站 / 贴吧 / 热榜 / X 采集段子、梗图、离谱新闻，LLM 打分后做成朋友圈式信息流。",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "collect": "node src/collector/run.js",
+    "server": "node src/server/index.js",
+    "tg:login": "node scripts/tg-login.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "sharp": "^0.35.5",
+    "telegram": "^2.26.16",
+    "undici": "^8.13.1"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "success": true,
+  "data": {
+    "cards": [
+      {
+        "component": "tabTextList",
+        "content": [
+          {
+            "content": [
+              {
+                "isTop": true,
+                "url": "https://m.baidu.com/s?word=%E4%BE%9D%E8%A7%84%E6%B2%BB%E5%85%9A+%E6%B0%B8%E8%BF%9C%E5%9C%A8%E8%B7%AF%E4%B8%8A&sa=fyb_news",
+                "word": "依规治党 永远在路上"
+              },
+              {
+                "isTop": false,
+                "index": 1,
+                "url": "https://m.baidu.com/s?word=%E4%BB%8A%E8%B5%B7%E7%94%B5%E8%A7%86%E5%BC%80%E6%9C%BA%E5%B9%BF%E5%91%8A%E6%B2%A1%E4%BA%86&sa=fyb_news",
+                "word": "今起电视开机广告没了",
+                "hotTag": "0",
+                "labelTag": {
+                  "dark": {
+                    "label_grade": "2",
+                    "text": "热议",
+                    "text_color": "#FF0040"
+                  },
+                  "day": {
+                    "label_grade": "2",
+                    "text": "热议",
+                    "text_color": "#FF0040"
+                  },
+                  "night": {
+                    "label_grade": "2",
+                    "text": "热议",
+                    "text_color": "#800020"
+                  }
+                },
+                "labelTagName": "热议"
+              },
+              {
+                "isTop": false,
+                "index": 2,
+                "url": "https://m.baidu.com/s?word=%E5%A4%AE%E8%A7%86%E4%B8%BB%E6%8C%81%E4%BA%BA%E7%BD%95%E8%A7%81%E4%B8%8D%E8%A7%A3%E8%B4%A8%E7%96%91%E9%83%AD%E5%A3%AB%E5%BC%BA%E6%8D%A2%E4%BA%BA&sa=fyb_news",
+                "word": "央视主持人罕见不解质疑郭士强换人",
+                "hotTag": "0"
+              },
+              {
+                "isTop": false,
+                "index": 3,
+                "url": "https://m.baidu.com/s?word=%E6%96%B0%E4%B8%80%E4%BB%A3%E9%80%9A%E4%BF%A1%E7%BD%91%E6%89%BF%E8%BD%BD%E2%80%9C%E4%B8%87%E7%89%A9%E6%99%BA%E8%81%94%E2%80%9D&sa=fyb_news",
+                "word": "新一代通信网承载“万物智联”",
+                "hotTag": "0"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

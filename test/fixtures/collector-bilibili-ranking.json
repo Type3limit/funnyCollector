@@ -1,0 +1,78 @@
+{
+  "code": 0,
+  "message": "OK",
+  "ttl": 1,
+  "data": {
+    "note": "根据稿件内容质量、近期的数据综合展示，动态更新",
+    "list": [
+      {
+        "aid": 117676298995316,
+        "bvid": "BV1euy6zeEDx",
+        "title": "“MJ宇宙之最正能量的一集”",
+        "desc": "烂活",
+        "pic": "http://i1.hdslb.com/bfs/archive/dc1bc880a356dcf2990a3ec95da224fce4d8eed2.jpg",
+        "pubdate": 1795597958,
+        "duration": 153,
+        "owner": {
+          "mid": 696971118,
+          "name": "冬夏玛德發",
+          "face": "https://i0.hdslb.com/bfs/face/e2d84e66c3e2b48f52a0c3692a9faac7eb5555df.jpg"
+        },
+        "stat": {
+          "aid": 117676298995316,
+          "view": 1425367,
+          "danmaku": 868,
+          "reply": 1889,
+          "favorite": 29130,
+          "coin": 6284,
+          "share": 4021,
+          "now_rank": 0,
+          "his_rank": 13,
+          "like": 172611,
+          "dislike": 0,
+          "vt": 0,
+          "vv": 1425367,
+          "fav_g": 0,
+          "like_g": 0
+        },
+        "tnamev2": "鬼畜综合",
+        "pid_name_v2": "鬼畜",
+        "short_link_v2": "https://b23.tv/BV1euy6zeEDx"
+      },
+      {
+        "aid": 117659135970004,
+        "bvid": "BV1ioyGzZET8",
+        "title": "我们成为英雄，哪怕只有一天",
+        "desc": "We can be heroes, just for one day\n\nBGM：\r\n《Pay No Mind (Lemaitre Remix)》---Madeon/Passion Pit\n《雨爱》（司凤版）\n《落泪》（DJ版）\n《Les rues de Paris》---Nicolas Godin\n《Heroes》---David Bowie",
+        "pic": "http://i2.hdslb.com/bfs/archive/08eb985725c9b60b71860e60e9c38aa760cedd30.jpg",
+        "pubdate": 1795336500,
+        "duration": 435,
+        "owner": {
+          "mid": 3632307787270423,
+          "name": "怪东西StrangeStuff",
+          "face": "https://i1.hdslb.com/bfs/face/d74e8a78b980679fcc0dfea651bd1779dd100165.jpg"
+        },
+        "stat": {
+          "aid": 117659135970004,
+          "view": 3136274,
+          "danmaku": 1890,
+          "reply": 6240,
+          "favorite": 65177,
+          "coin": 37636,
+          "share": 14932,
+          "now_rank": 0,
+          "his_rank": 8,
+          "like": 223975,
+          "dislike": 0,
+          "vt": 0,
+          "vv": 3136274,
+          "fav_g": 0,
+          "like_g": 0
+        },
+        "tnamev2": "鬼畜综合",
+        "pid_name_v2": "鬼畜",
+        "short_link_v2": "https://b23.tv/BV1ioyGzZET8"
+      }
+    ]
+  }
+}

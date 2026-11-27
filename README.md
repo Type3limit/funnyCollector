@@ -1,0 +1,113 @@
+# 乐子收集器 funnyCollector
+
+从 Telegram 频道、B站、贴吧、热榜、X 抓段子 / 梗图 / 离谱新闻，用本机大模型（`devin/swe-2-1`）判定好不好笑、打标签、写梗解释、过滤广告 / 灾难 / NSFW，推到 **https://nasbridge.online/fun/**，手机、公司电脑打开就是朋友圈式信息流。
+
+```mermaid
+flowchart LR
+  subgraph PC[Windows 本机 · 每 15 分钟]
+    S[各来源适配器] --> M[媒体落地<br/>WebP + 缩略图 + dHash]
+    M --> D[去重 + 互动分位]
+    D --> L[LLM 判定<br/>127.0.0.1:3425]
+  end
+  L -->|HTTPS ingest| SV[nasbridge 服务端<br/>node:sqlite + 媒体文件]
+  SV --> B[浏览器 / 手机<br/>朋友圈卡片]
+  B -->|好笑 / 不好笑 / 收藏 / 已读| SV
+```
+
+采集必须在本机跑：Telegram / X 要走本机代理（`127.0.0.1:7890`），大模型网关也只在本机；服务器在国内，只负责存储和展示，本机关机时照样能刷已有内容。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| `src/collector/` | 采集端（本机跑）：`run.js` 入口、`sources/` 各来源适配器 |
+| `src/server/` | 服务端（服务器跑，零 npm 依赖，Node 24 自带 `node:sqlite`） |
+| `src/shared/post.js` | 统一帖子结构与校验，两端共用 |
+| `web/` | 前端（原生 JS，无构建） |
+| `deploy/` | systemd 单元、nginx 片段 |
+| `scripts/` | 部署、Windows 计划任务、Telegram 登录 |
+
+## 采集端（本机）
+
+```bash
+npm install
+cp config/collector.example.json config/collector.json   # 填 server.ingestToken
+node src/collector/run.js --dry-run --force --source=bilibili --limit=5   # 试跑，不推送，结果写 data/dry-run.json
+node src/collector/run.js                                               # 正式跑：按各源 intervalMin 决定跑哪些
+pwsh -File scripts/install-task.ps1                                     # 注册计划任务：每 15 分钟一次，无窗口
+```
+
+- `server.ingestToken` = 服务器 `~/funny-collector-data/.env` 里的 `INGEST_TOKEN`。
+- 参数：`--dry-run`、`--source=<名>`、`--force`（忽略间隔）、`--limit=<n>`（每源每次最多处理条数）。
+- 日志：`data/collector.log`；状态库：`data/collector.db`（`--dry-run` 用独立的 `data/collector.dry-run.db`）；登录态：`.secrets/`（都不进 git）。
+
+### 判定与筛选
+
+每条内容交给 `devin/swe-2-1`（图片压到 768px 以内，视频取 2×2 帧拼图）输出：乐子分 0–10、类型、标签、一句话概括、梗解释（需要背景才 get 到时才写）、NSFW 等级、血腥 / 政治 / 灾难 / 广告标记。广告、政治、灾难、血腥不进信息流；热榜标题低于 `minFunny`（默认 5）直接丢弃。图片 dHash 和文本哈希做 30 天去重，同一张梗图被多个来源搬运只留一份。
+
+## 来源与登录
+
+| 来源 | 现状 | 需要你做的 |
+|---|---|---|
+| Telegram @woshadiao 每日沙雕墙 | 免登录（t.me/s 网页预览） | 无 |
+| Telegram @wtmsd 奇闻异录与沙雕时刻 | 频道关了网页预览，必须登录 | 见下方 Telegram |
+| B站 鬼畜 / 动物排行（rid 1007 / 1024） | 免登录；热评接口请求太密会被 412 限流，单次最多 40 次、遇 412 本轮停 | 无 |
+| 贴吧 弱智吧 / 孙笑川吧 | 免登录（安卓客户端接口），每吧每次约 12 帖 | 被拦时填 `sources.tieba.bduss` |
+| 热榜 知乎 / 百度 | 免登录 | 无 |
+| 热榜 微博热搜 | 没 Cookie 返回 403，自动跳过 | 填 `sources.hotlist.weiboCookie` |
+| X | 默认关闭 | 见下方 X |
+
+**Telegram**（登录后两个频道都改走 MTProto，能拿到投稿评论区热评）
+
+1. 打开 https://my.telegram.org 用手机号登录（验证码发到 Telegram App 里）→ API development tools，App title / Short name 随便填，Platform 选 Desktop，记下 api_id 和 api_hash。
+2. 确认 Clash 开着（`127.0.0.1:7890`），在仓库根目录运行 `npm run tg:login`，依次输入 api_id、api_hash（会写进 `config/collector.json`）、带 `+86` 的手机号、App 里收到的验证码，开了两步验证再输密码。
+3. 会话存到 `.secrets/telegram.session`（等同登录凭证，别外传；失效了重跑一次）。
+
+**X**
+
+1. 浏览器登录 x.com，F12 → Application → Cookies → `https://x.com`，复制 `auth_token` 和 `ct0`，填到 `sources.x.authToken` / `sources.x.ct0`，`sources.x.enabled` 改成 `true`。
+2. 想跟的账号写进 `sources.x.users`，搜索词写进 `sources.x.queries`（`{query, name}`）。
+3. 日志出现「queryId 全部失效」：在 x.com 搜一次，DevTools Network 里找 `/i/api/graphql/<id>/SearchTimeline`，把 `<id>` 填到 `sources.x.queryIds.SearchTimeline`。
+
+**微博热搜**：浏览器登录 weibo.com，F12 → Network 里任意一个 weibo.com 请求，复制请求头里整段 `Cookie`，填到 `sources.hotlist.weiboCookie`。
+
+**贴吧**（目前用不到）：日志出现「贴吧需要登录」时，浏览器登录 tieba.baidu.com，把 Cookie 里 `BDUSS` 的值填到 `sources.tieba.bduss`。
+
+## 网页
+
+- **精选**：没看过、乐子分 ≥ 5 的内容，按「乐子分 + 互动热度 + 你的偏好」排序并随时间衰减（半衰期 72 小时）；看过的不再出现。**最新**按发布时间；**收藏**是你点过收藏的。
+- **偏好**：好笑 / 不好笑 / 收藏会调整对应频道和标签的权重，越用越贴你的口味。
+- **老板键**：`Esc` 一键切到以假乱真的 Excel 表格，再按 `Esc` 回到原来的位置；手机上点顶部表格图标。
+- **设置**（右上角齿轮）：摸鱼模式（所有图片 / 视频先打码，悬停或点一下才显示）、显示 NSFW（默认不显示色情内容，打开后也先打码）、伪装标题（标签页显示「工作簿1 - Excel」）。
+- 擦边内容和源站标了敏感的图默认模糊，点一下才看；九宫格点开是原图，左右切换。
+
+## 服务端（nasbridge.online）
+
+已完成的一次性准备：
+
+- Node 24 独立安装在 `~/.local/node24`（不影响系统自带的 Node 20）；
+- 数据目录 `~/funny-collector-data`（`.env`、SQLite、`media/`）；
+- systemd 单元 `funny-collector`（`deploy/funny-collector.service`，监听 `127.0.0.1:18850`，内存上限 300M）；
+- nginx：`/etc/nginx/snippets/funny-collector.conf`（`deploy/nginx-funny-collector.conf`）已 include 进 `nasbridge.online` 的 443 server 块，改之前备份为 `nasbridge.online.before-fun-<时间戳>`。
+
+更新代码：`bash scripts/deploy.sh`（打包 `src/server`、`src/shared`、`web` 上传并重启服务）。
+
+`.env` 变量：
+
+| 变量 | 含义 |
+|---|---|
+| `PORT` / `HOST` | 监听地址，默认 `127.0.0.1:18850` |
+| `DATA_DIR` | 数据目录 |
+| `VIEW_PASSWORD` | 网页登录密码 |
+| `INGEST_TOKEN` | 采集端推送用的令牌 |
+| `COOKIE_SECRET` | 登录 Cookie 签名密钥 |
+| `RETENTION_DAYS` | 非收藏内容保留天数（默认 30） |
+| `HALF_LIFE_HOURS` | 精选排序的时间半衰期（默认 72） |
+
+改密码：编辑 `.env` 后 `sudo systemctl restart funny-collector`。
+
+## 测试
+
+```bash
+npm test
+```

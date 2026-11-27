@@ -1,0 +1,16 @@
+[Unit]
+Description=funnyCollector feed server (https://nasbridge.online/fun/)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/funny-collector
+EnvironmentFile=/home/ubuntu/funny-collector-data/.env
+ExecStart=/home/ubuntu/.local/node24/bin/node --disable-warning=ExperimentalWarning src/server/index.js
+Restart=always
+RestartSec=5
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

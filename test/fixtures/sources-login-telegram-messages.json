@@ -1,0 +1,184 @@
+{
+  "messages": [
+    {
+      "className": "MessageService",
+      "id": 211030,
+      "date": 1795750000,
+      "action": { "className": "MessageActionPinMessage" }
+    },
+    {
+      "className": "Message",
+      "id": 211029,
+      "date": 1795749900,
+      "message": "这视频看一次笑一次\n\nfrom 叮当猫猫－有趣的事 via 鸭累鸭累",
+      "postAuthor": "投稿机器人 Neo",
+      "views": 15234,
+      "replies": { "className": "MessageReplies", "replies": 12, "comments": true },
+      "reactions": {
+        "className": "MessageReactions",
+        "results": [
+          { "className": "ReactionCount", "reaction": { "className": "ReactionEmoji", "emoticon": "🤣" }, "count": 230 },
+          { "className": "ReactionCount", "reaction": { "className": "ReactionCustomEmoji", "documentId": "5368324170671202286" }, "count": 7 },
+          { "className": "ReactionCount", "reaction": { "className": "ReactionPaid" }, "count": 3 },
+          { "className": "ReactionCount", "reaction": { "className": "ReactionEmoji", "emoticon": "👍" }, "count": 41 }
+        ]
+      },
+      "media": {
+        "className": "MessageMediaDocument",
+        "spoiler": true,
+        "document": {
+          "className": "Document",
+          "id": "6070955549169227001",
+          "mimeType": "video/mp4",
+          "size": "8123456",
+          "thumbs": [
+            { "className": "PhotoStrippedSize", "type": "i", "bytes": { "type": "Buffer", "data": [1, 40, 23] } },
+            { "className": "PhotoSize", "type": "m", "w": 180, "h": 320, "size": 9123 },
+            { "className": "PhotoPathSize", "type": "j", "bytes": { "type": "Buffer", "data": [1] } }
+          ],
+          "attributes": [
+            { "className": "DocumentAttributeVideo", "duration": 23.4, "w": 720, "h": 1280, "supportsStreaming": true },
+            { "className": "DocumentAttributeFilename", "fileName": "video.mp4" }
+          ]
+        }
+      }
+    },
+    {
+      "className": "Message",
+      "id": 211028,
+      "date": 1795749000,
+      "groupedId": "13844117373548234",
+      "message": "",
+      "views": 9000,
+      "media": {
+        "className": "MessageMediaPhoto",
+        "photo": {
+          "className": "Photo",
+          "id": "6071135701572457870",
+          "sizes": [
+            { "className": "PhotoStrippedSize", "type": "i", "bytes": { "type": "Buffer", "data": [1, 2] } },
+            { "className": "PhotoSize", "type": "m", "w": 320, "h": 240, "size": 15000 },
+            { "className": "PhotoSizeProgressive", "type": "y", "w": 1280, "h": 960, "sizes": [12000, 50000, 133000] }
+          ]
+        }
+      }
+    },
+    {
+      "className": "Message",
+      "id": 211027,
+      "date": 1795749000,
+      "groupedId": "13844117373548234",
+      "message": "投稿日期：2026-11-27\n还以为有人在通缉我\n\nGTA VI 把我的脑子操坏了\nvia Blausäure",
+      "postAuthor": "投稿机器人 2.0",
+      "views": 9050,
+      "replies": { "className": "MessageReplies", "replies": 0, "comments": true },
+      "reactions": {
+        "className": "MessageReactions",
+        "results": [{ "className": "ReactionCount", "reaction": { "className": "ReactionEmoji", "emoticon": "😁" }, "count": 88 }]
+      },
+      "media": {
+        "className": "MessageMediaPhoto",
+        "photo": {
+          "className": "Photo",
+          "id": "6071135701572457869",
+          "sizes": [
+            { "className": "PhotoSize", "type": "x", "w": 800, "h": 600, "size": 70000 },
+            { "className": "PhotoSize", "type": "m", "w": 320, "h": 240, "size": 14000 }
+          ]
+        }
+      }
+    },
+    {
+      "className": "Message",
+      "id": 211026,
+      "date": 1795748000,
+      "message": "",
+      "views": 5000,
+      "media": {
+        "className": "MessageMediaDocument",
+        "document": {
+          "className": "Document",
+          "mimeType": "video/mp4",
+          "size": "512345",
+          "thumbs": [{ "className": "PhotoSize", "type": "m", "w": 320, "h": 180, "size": 4000 }],
+          "attributes": [
+            { "className": "DocumentAttributeVideo", "duration": 3, "w": 480, "h": 270 },
+            { "className": "DocumentAttributeAnimated" }
+          ]
+        }
+      }
+    },
+    {
+      "className": "Message",
+      "id": 211025,
+      "date": 1795747000,
+      "message": "超长视频",
+      "views": 4000,
+      "media": {
+        "className": "MessageMediaDocument",
+        "document": {
+          "className": "Document",
+          "mimeType": "video/mp4",
+          "size": "157286400",
+          "thumbs": [],
+          "attributes": [{ "className": "DocumentAttributeVideo", "duration": 600, "w": 1920, "h": 1080 }]
+        }
+      }
+    },
+    {
+      "className": "Message",
+      "id": 211024,
+      "date": 1795746000,
+      "message": "",
+      "media": {
+        "className": "MessageMediaDocument",
+        "document": {
+          "className": "Document",
+          "mimeType": "image/webp",
+          "size": "30000",
+          "attributes": [{ "className": "DocumentAttributeSticker", "alt": "😂" }]
+        }
+      }
+    },
+    {
+      "className": "MessageEmpty",
+      "id": 211023
+    }
+  ],
+  "replies": [
+    {
+      "className": "Message",
+      "id": 9001,
+      "message": "哈哈哈哈",
+      "sender": { "className": "User", "firstName": "张", "lastName": "三" },
+      "reactions": { "results": [{ "reaction": { "className": "ReactionEmoji", "emoticon": "👍" }, "count": 5 }] }
+    },
+    {
+      "className": "Message",
+      "id": 9002,
+      "message": "笑死，这是我今天看到最好笑的",
+      "sender": { "className": "User", "username": "lisi" },
+      "reactions": { "results": [{ "reaction": { "className": "ReactionEmoji", "emoticon": "👍" }, "count": 5 }] }
+    },
+    {
+      "className": "Message",
+      "id": 9003,
+      "message": "",
+      "sender": { "className": "User", "firstName": "贴纸党" },
+      "reactions": { "results": [{ "reaction": { "className": "ReactionEmoji", "emoticon": "🔥" }, "count": 99 }] }
+    },
+    {
+      "className": "Message",
+      "id": 9004,
+      "message": "顶",
+      "sender": { "className": "Channel", "title": "某频道" }
+    },
+    {
+      "className": "Message",
+      "id": 9005,
+      "message": "最高赞",
+      "sender": { "className": "User", "firstName": "王五" },
+      "reactions": { "results": [{ "reaction": { "className": "ReactionCustomEmoji", "documentId": "1" }, "count": 20 }] }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "telegram:woshadiao/1",
+  "source": "telegram",
+  "sourceId": "woshadiao/1",
+  "channel": "每日沙雕墙",
+  "url": "https://t.me/woshadiao/1",
+  "author": "某投稿人",
+  "text": "我妈问我为什么天天加班，我说老板画的饼太大了，一个人吃不完。",
+  "media": [],
+  "reactions": [{ "emoji": "😂", "count": 120 }],
+  "metrics": { "views": 10000 },
+  "engagement": 0.5,
+  "publishedAt": 1764200000000,
+  "collectedAt": 1764200100000,
+  "ai": {
+    "funny": 7,
+    "category": "段子",
+    "tags": ["打工人", "加班"],
+    "summary": "老板画的饼吃不完",
+    "explain": "",
+    "nsfw": 0,
+    "gore": false,
+    "politics": false,
+    "tragedy": false,
+    "ad": false,
+    "model": "test"
+  }
+}

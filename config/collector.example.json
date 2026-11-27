@@ -1,0 +1,73 @@
+{
+  "server": {
+    "url": "https://nasbridge.online/fun",
+    "ingestToken": "填服务端 .env 里的 INGEST_TOKEN"
+  },
+  "llm": {
+    "baseUrl": "http://127.0.0.1:3425/v1",
+    "apiKey": "",
+    "model": "devin/swe-2-1",
+    "concurrency": 3,
+    "timeoutMs": 180000
+  },
+  "proxy": {
+    "http": "http://127.0.0.1:7890",
+    "socks": "socks5://127.0.0.1:7890"
+  },
+  "media": {
+    "maxImagesPerPost": 9,
+    "maxVideoMB": 20,
+    "imageMaxEdge": 1600,
+    "thumbMaxEdge": 480
+  },
+  "sources": {
+    "telegram": {
+      "enabled": true,
+      "intervalMin": 20,
+      "proxy": true,
+      "channels": [
+        { "username": "woshadiao", "name": "每日沙雕墙" },
+        { "username": "wtmsd", "name": "奇闻异录与沙雕时刻" }
+      ],
+      "maxPostsPerRun": 40,
+      "apiId": 0,
+      "apiHash": ""
+    },
+    "bilibili": {
+      "enabled": true,
+      "intervalMin": 120,
+      "proxy": false,
+      "rankings": [
+        { "rid": 1007, "name": "鬼畜" },
+        { "rid": 1024, "name": "动物" }
+      ],
+      "maxPerRanking": 30,
+      "hotComments": 3
+    },
+    "hotlist": {
+      "enabled": true,
+      "intervalMin": 60,
+      "proxy": false,
+      "providers": ["zhihu", "baidu", "weibo"],
+      "minFunny": 5,
+      "weiboCookie": ""
+    },
+    "tieba": {
+      "enabled": true,
+      "intervalMin": 60,
+      "proxy": false,
+      "forums": ["弱智", "孙笑川"],
+      "bduss": ""
+    },
+    "x": {
+      "enabled": false,
+      "intervalMin": 60,
+      "proxy": true,
+      "authToken": "",
+      "ct0": "",
+      "queries": [{ "query": "沙雕 filter:images min_faves:300 lang:zh", "name": "沙雕梗图" }],
+      "users": [],
+      "queryIds": {}
+    }
+  }
+}

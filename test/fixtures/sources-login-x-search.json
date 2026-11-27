@@ -1,0 +1,230 @@
+{
+  "data": {
+    "search_by_raw_query": {
+      "search_timeline": {
+        "timeline": {
+          "instructions": [
+            {
+              "type": "TimelineAddEntries",
+              "entries": [
+                {
+                  "entryId": "tweet-1861000000000000001",
+                  "sortIndex": "1861000000000000001",
+                  "content": {
+                    "entryType": "TimelineTimelineItem",
+                    "__typename": "TimelineTimelineItem",
+                    "itemContent": {
+                      "itemType": "TimelineTweet",
+                      "__typename": "TimelineTweet",
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "1861000000000000001",
+                          "core": {
+                            "user_results": {
+                              "result": {
+                                "__typename": "User",
+                                "rest_id": "44196397",
+                                "core": { "screen_name": "shadiao_bot", "name": "沙雕日常" },
+                                "legacy": { "screen_name": "shadiao_bot", "name": "沙雕日常" }
+                              }
+                            }
+                          },
+                          "views": { "count": "123456", "state": "EnabledWithCount" },
+                          "legacy": {
+                            "created_at": "Wed Nov 26 08:15:30 +0000 2026",
+                            "conversation_id_str": "1861000000000000001",
+                            "full_text": "猫：我只是轻轻碰了一下 &amp; 杯子自己掉的 https://t.co/AbCdEf1234",
+                            "favorite_count": 5321,
+                            "retweet_count": 412,
+                            "reply_count": 87,
+                            "quote_count": 12,
+                            "possibly_sensitive": false,
+                            "lang": "zh",
+                            "entities": {
+                              "urls": [],
+                              "media": [{ "url": "https://t.co/AbCdEf1234", "type": "photo", "media_url_https": "https://pbs.twimg.com/media/GdPhOtO1xYz.jpg" }]
+                            },
+                            "extended_entities": {
+                              "media": [
+                                {
+                                  "id_str": "1861000000000000101",
+                                  "url": "https://t.co/AbCdEf1234",
+                                  "type": "photo",
+                                  "media_url_https": "https://pbs.twimg.com/media/GdPhOtO1xYz.jpg",
+                                  "original_info": { "width": 1170, "height": 1560 },
+                                  "sizes": { "large": { "w": 1170, "h": 1560, "resize": "fit" } }
+                                },
+                                {
+                                  "id_str": "1861000000000000102",
+                                  "url": "https://t.co/AbCdEf1234",
+                                  "type": "photo",
+                                  "media_url_https": "https://pbs.twimg.com/media/GdPhOtO2aBc.png",
+                                  "original_info": { "width": 800, "height": 600 }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "entryId": "promoted-tweet-1861000000000000009-abc",
+                  "content": {
+                    "itemContent": {
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "1861000000000000009",
+                          "core": { "user_results": { "result": { "core": { "screen_name": "brand" } } } },
+                          "legacy": { "created_at": "Wed Nov 26 08:00:00 +0000 2026", "full_text": "买买买", "favorite_count": 1 }
+                        }
+                      },
+                      "promotedMetadata": { "advertiser_results": {} }
+                    }
+                  }
+                },
+                {
+                  "entryId": "tweet-1861000000000000002",
+                  "content": {
+                    "itemContent": {
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "TweetWithVisibilityResults",
+                          "tweet": {
+                            "__typename": "Tweet",
+                            "rest_id": "1861000000000000002",
+                            "core": {
+                              "user_results": {
+                                "result": { "core": { "screen_name": "VideoDaily" }, "legacy": {} }
+                              }
+                            },
+                            "views": { "count": "98765" },
+                            "legacy": {
+                              "created_at": "Tue Nov 25 23:59:59 +0000 2026",
+                              "full_text": "这狗子的表情绝了 https://t.co/VidLink999",
+                              "favorite_count": 20000,
+                              "retweet_count": 3000,
+                              "reply_count": 456,
+                              "possibly_sensitive": true,
+                              "entities": { "urls": [] },
+                              "extended_entities": {
+                                "media": [
+                                  {
+                                    "url": "https://t.co/VidLink999",
+                                    "type": "video",
+                                    "media_url_https": "https://pbs.twimg.com/ext_tw_video_thumb/1861000000000000201/pu/img/thumb.jpg",
+                                    "original_info": { "width": 720, "height": 1280 },
+                                    "video_info": {
+                                      "aspect_ratio": [9, 16],
+                                      "duration_millis": 14567,
+                                      "variants": [
+                                        { "content_type": "application/x-mpegURL", "url": "https://video.twimg.com/ext_tw_video/1861000000000000201/pu/pl/playlist.m3u8" },
+                                        { "bitrate": 632000, "content_type": "video/mp4", "url": "https://video.twimg.com/ext_tw_video/1861000000000000201/pu/vid/avc1/320x568/low.mp4" },
+                                        { "bitrate": 2176000, "content_type": "video/mp4", "url": "https://video.twimg.com/ext_tw_video/1861000000000000201/pu/vid/avc1/720x1280/high.mp4" },
+                                        { "bitrate": 950000, "content_type": "video/mp4", "url": "https://video.twimg.com/ext_tw_video/1861000000000000201/pu/vid/avc1/480x852/mid.mp4" }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "entryId": "tweet-1861000000000000003",
+                  "content": {
+                    "itemContent": {
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "1861000000000000003",
+                          "core": { "user_results": { "result": { "core": { "screen_name": "LongWriter" } } } },
+                          "note_tweet": {
+                            "is_expandable": true,
+                            "note_tweet_results": {
+                              "result": {
+                                "id": "Tm90ZVR3ZWV0OjE4NjE=",
+                                "text": "今天去面试，面试官问我最大的缺点是什么。\n\n我说：太诚实。\n\n他说：我不觉得这是缺点。\n\n我说：我不在乎你怎么觉得。\n\n详情见 https://t.co/LinkAbc123",
+                                "entity_set": {
+                                  "urls": [{ "url": "https://t.co/LinkAbc123", "expanded_url": "https://example.com/story", "display_url": "example.com/story" }]
+                                }
+                              }
+                            }
+                          },
+                          "legacy": {
+                            "created_at": "Tue Nov 25 12:00:00 +0000 2026",
+                            "full_text": "今天去面试，面试官问我最大的缺点是什么。\n\n我说：太诚实。…",
+                            "favorite_count": 888,
+                            "retweet_count": 66,
+                            "reply_count": 33,
+                            "entities": { "urls": [] }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "entryId": "tweet-1861000000000000004",
+                  "content": {
+                    "itemContent": {
+                      "tweet_results": {
+                        "result": {
+                          "__typename": "Tweet",
+                          "rest_id": "1861000000000000004",
+                          "core": { "user_results": { "result": { "legacy": { "screen_name": "Retweeter" } } } },
+                          "legacy": {
+                            "created_at": "Tue Nov 25 10:00:00 +0000 2026",
+                            "full_text": "RT @gifmaster: 循环播放停不下来",
+                            "favorite_count": 0,
+                            "retweet_count": 50,
+                            "retweeted_status_result": {
+                              "result": {
+                                "__typename": "Tweet",
+                                "rest_id": "1861000000000000005",
+                                "core": { "user_results": { "result": { "core": { "screen_name": "gifmaster" } } } },
+                                "legacy": {
+                                  "created_at": "Tue Nov 25 09:00:00 +0000 2026",
+                                  "full_text": "循环播放停不下来 https://t.co/GifLink555",
+                                  "favorite_count": 1500,
+                                  "retweet_count": 50,
+                                  "reply_count": 9,
+                                  "extended_entities": {
+                                    "media": [
+                                      {
+                                        "url": "https://t.co/GifLink555",
+                                        "type": "animated_gif",
+                                        "media_url_https": "https://pbs.twimg.com/tweet_video_thumb/GifThumb.jpg",
+                                        "original_info": { "width": 480, "height": 270 },
+                                        "video_info": { "variants": [{ "bitrate": 0, "content_type": "video/mp4", "url": "https://video.twimg.com/tweet_video/GifThumb.mp4" }] }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "entryId": "cursor-bottom-0",
+                  "content": { "entryType": "TimelineTimelineCursor", "value": "DAADDAABCgABGc", "cursorType": "Bottom" }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
