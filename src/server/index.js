@@ -25,6 +25,12 @@ const app = createApp({
   ingestToken: env.INGEST_TOKEN,
   retentionDays: num('RETENTION_DAYS', 30),
   halfLifeHours: num('HALF_LIFE_HOURS', 72),
+  // 逗号分隔,如 stun:nasbridge.online:3478;浏览器在 SW 里用它做 ICE gathering
+  iceServers: (env.ICE_SERVERS || 'stun:nasbridge.online:3478')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((urls) => ({ urls })),
 });
 
 const retention = () => app.runRetention().catch((err) => console.error('[retention] 失败', err));

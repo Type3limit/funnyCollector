@@ -12,11 +12,16 @@
     "server": "node src/server/index.js",
     "tg:login": "node scripts/tg-login.js",
     "tg:login:desktop": "node scripts/tg-login.js --desktop",
-    "test": "node --test"
+    "test": "node --test",
+    "peer": "node src/media-peer/index.js"
   },
   "dependencies": {
+    "ws": "^8.23.0"
+  },
+  "optionalDependencies": {
     "sharp": "^0.35.5",
     "telegram": "^2.26.16",
-    "undici": "^8.13.1"
+    "undici": "^8.13.1",
+    "@roamhq/wrtc": "^0.10.0"
   }
 }

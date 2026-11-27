@@ -16,6 +16,20 @@ flowchart LR
 
 采集必须在本机跑：Telegram / X 要走本机代理（`127.0.0.1:7890`），大模型网关也只在本机；服务器在国内，只负责存储和展示，本机关机时照样能刷已有内容。
 
+
+### P2P 媒体分发（2026-11-27 上线）
+
+服务器的出站带宽只有约 4 Mbps、磁盘 50 GB，大视频/动图直存直发两头都顶不住。所以超过 `mediaPeer.remoteMediaKB`（默认 1500 KB）的文件**不传到服务器**：留在采集机上，由常驻的媒体对等端（`src/media-peer/`）经 WebRTC DataChannel 直接发给浏览器。
+
+- 观看路径：HTTP 先行（不卡），页面后台走 P2P 把同一个文件拉进 CacheStorage；之后再看（重进、切图、别人也看）由 Service Worker 从缓存直接给，服务器流量归零。
+- 兜底：P2P 失败（公司网封 UDP、打洞不通）时浏览器直接 HTTP 拉服务器，服务器经对等端的 WebSocket 以 credit 流控把文件中转出去——带宽成本和直发一样，可用性不赌打洞。
+- 信令：浏览器 POST `/api/rtc/offer`（非 trickle ICE）→ 服务器经 WSS 转给对等端 → 应答。STUN 用服务器上的 coturn（`stun:nasbridge.online:3478`）。
+- 对等端不在线时帖子照发：视频/大图暂时打不开，其余内容不受影响（小文件和缩略图一直在服务器上）。
+
+依赖取舍：对等端用 `@roamhq/wrtc` 原生库（NAS Bridge 生产同款）；`werift-webrtc` 纯 JS 但实测 SCTP 传不动数据，弃用。`RTCPeerConnection` 在 Chromium 的 Service Worker 里不存在，所以 WebRTC 端点在主页面（`web/p2p.js`）,Service Worker 只做缓存层。
+
+启动对等端：`npm run peer`（前台）或 `pwsh -File scripts/install-peer-task.ps1`（注册计划任务，开机 + 每 5 分钟自愈）。换采集机时把 `data/media/` 一起拷过去，peer 跟着走。
+
 ## 目录
 
 | 路径 | 内容 |

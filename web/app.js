@@ -1,5 +1,7 @@
 // 乐子收集器前端：朋友圈式信息流。无框架、无构建；所有地址都是相对路径（部署在 /fun/ 下）。
 
+import { prefetchMedia } from './p2p.js';
+
 const $ = (sel, root = document) => root.querySelector(sel);
 
 /** 小型 DOM 构造器；字符串一律作为文本节点插入（不用 innerHTML，杜绝注入）。 */
@@ -304,7 +306,7 @@ function renderTile(item, m, imageIndex, single) {
       playsInline: true,
       preload: 'none',
       poster: thumb ?? undefined,
-      dataset: { src: mediaUrl(m.file), auto: '1' },
+      dataset: { src: mediaUrl(m.file), auto: '1', ...(m.remote ? { remote: m.file } : {}) },
     });
     v.muted = true;
     v.setAttribute('playsinline', '');
@@ -313,7 +315,6 @@ function renderTile(item, m, imageIndex, single) {
     mediaIO.observe(v);
     return tile;
   }
-
   // 视频（或没有本地文件的动图）：封面 + ▶，点击内联播放 / 外链打开
   tile.append(h('span', { class: 'play' }, '▶'));
   if (m.duration) tile.append(h('span', { class: 'badge dur' }, fmtDuration(m.duration)));
@@ -342,6 +343,7 @@ function renderTile(item, m, imageIndex, single) {
     tile.classList.add('playing', 'peek');
     tile.replaceChildren(v);
     mediaIO.observe(v);
+    if (m.remote) prefetchMedia(m.file); // 后台 P2P 预填缓存,这次播放不等它
     v.play().catch(() => {});
   });
   return tile;
@@ -432,6 +434,7 @@ const mediaIO = new IntersectionObserver(
 
 function playAnimation(v) {
   if (!v.src) v.src = v.dataset.src;
+  if (v.dataset.remote) prefetchMedia(v.dataset.remote); // 动图自动播放:后台 P2P 预填缓存
   v.muted = true;
   v.play().catch(() => {});
 }
@@ -674,9 +677,11 @@ function applySettings() {
 // ---------------------------------------------------------------- 大图浏览
 
 const lb = { list: /** @type {string[]} */ ([]), idx: 0 };
-
 function openLightbox(item, idx) {
+
   lb.list = (item.media ?? []).filter((m) => m.kind === 'image' && (m.file || m.thumb)).map((m) => mediaUrl(m.file || m.thumb));
+  // 点开大图:远端文件后台走 P2P 预填缓存,之后再看(或切图来回)就不碰服务器带宽
+  for (const m of item.media ?? []) if (m.remote && m.file) prefetchMedia(m.file);
   if (!lb.list.length) return;
   lb.idx = Math.max(0, idx);
   els.lightbox.hidden = false;
@@ -843,3 +848,6 @@ document.addEventListener('keydown', (e) => {
 applySettings();
 resetFeed();
 loadChannels();
+
+// Service Worker:P2P 媒体分发。不支持/注册失败都不影响普通浏览(回退 HTTPS)。
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});

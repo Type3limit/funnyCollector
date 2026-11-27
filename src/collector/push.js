@@ -1,5 +1,5 @@
-// 推送到服务端：媒体 HEAD → PUT，帖子每 20 条一批 POST；返回服务端接受的 id。
-import { readFile } from 'node:fs/promises';
+// 推送到服务端:媒体 HEAD → PUT;大文件(mediaPeer 开启时)只登记为远端、不传实体,观看走 P2P/中转。
+import { readFile, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const POST_BATCH = 20;
@@ -12,6 +12,7 @@ export function createPusher(rootConfig, { fetch, mediaDir, log = () => {} }) {
   const base = String(rootConfig.server?.url || '').replace(/\/+$/, '');
   const auth = { authorization: `Bearer ${rootConfig.server?.ingestToken ?? ''}` };
   const proxy = rootConfig.server?.proxy ?? false;
+  const remoteThreshold = (rootConfig.mediaPeer?.enabled ? (rootConfig.mediaPeer.remoteMediaKB ?? 1500) : Infinity) * 1024;
   /** 本次运行已确认存在的文件 */
   const present = new Set();
 
@@ -47,9 +48,51 @@ export function createPusher(rootConfig, { fetch, mediaDir, log = () => {} }) {
       /** @type {{id: string, error: string}[]} */
       const failed = [];
       const ready = [];
+      // 大文件不走服务器存储:登记为远端(媒体对等端持有),观看走 P2P/中转
+      const remoteFiles = new Set();
+      for (const { post, files } of entries) {
+        for (const name of files) {
+          let size = 0;
+          try {
+            size = statSync(join(mediaDir, name)).size;
+          } catch {
+            continue;
+          }
+          for (const m of post.media ?? []) {
+            if (m.file === name) {
+              m.size = size;
+              if (size > remoteThreshold) {
+                m.remote = true;
+                remoteFiles.add(name);
+              }
+            }
+          }
+        }
+      }
+      if (remoteFiles.size) {
+        try {
+          const res = await fetch(`${base}/api/ingest/remote`, {
+            method: 'POST',
+            headers: { ...auth, 'content-type': 'application/json' },
+            body: JSON.stringify({ files: [...remoteFiles] }),
+            proxy,
+            timeoutMs: 30_000,
+          });
+          const text = await res.text();
+          if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 200)}`);
+          const result = JSON.parse(text);
+          if (!result.peerOnline) log(`远端媒体已登记 ${remoteFiles.size} 个,但对等端不在线(观看暂走不通)`);
+        } catch (err) {
+          for (const { post } of entries) failed.push({ id: post.id, error: `远端媒体登记失败: ${err.message}` });
+          return { accepted: [], failed };
+        }
+      }
       for (const { post, files } of entries) {
         try {
-          for (const name of files) await ensureMedia(name);
+          for (const name of files) {
+            if (remoteFiles.has(name)) continue; // 远端文件不上传实体
+            await ensureMedia(name);
+          }
           ready.push(post);
         } catch (err) {
           failed.push({ id: post.id, error: `媒体上传失败: ${err.message}` });

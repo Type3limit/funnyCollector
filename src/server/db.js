@@ -38,6 +38,11 @@ CREATE TABLE IF NOT EXISTS prefs (
   PRIMARY KEY (kind, key)
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL) WITHOUT ROWID;
+-- 远端媒体登记表:文件在媒体对等端(家里机器),服务器不存,只记注册。
+CREATE TABLE IF NOT EXISTS remote_media (
+  name TEXT PRIMARY KEY,
+  at   INTEGER NOT NULL
+) WITHOUT ROWID;
 `;
 
 /** hidden := ai.ad || ai.politics || ai.tragedy || ai.gore */
@@ -102,6 +107,9 @@ export class FeedDb {
           UNION ALL
           SELECT json_extract(m.value, '$.thumb') AS name FROM posts, json_each(posts.data, '$.media') AS m
         ) WHERE name IS NOT NULL`),
+      remoteAdd: p('INSERT INTO remote_media (name, at) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET at = excluded.at'),
+      remoteHas: p('SELECT 1 FROM remote_media WHERE name = ?'),
+      remoteDel: p('DELETE FROM remote_media WHERE name = ?'),
     };
     /** @type {Map<string, import('node:sqlite').StatementSync>} */
     this.feedStmts = new Map();
@@ -286,5 +294,20 @@ export class FeedDb {
   /** @returns {Set<string>} 仍被引用的媒体文件名 */
   referencedMedia() {
     return new Set(this.s.media.all().map((r) => r.name));
+  }
+
+  /** 登记一个远端媒体(文件在媒体对等端)。 @param {string} name */
+  registerRemote(name, now = Date.now()) {
+    this.s.remoteAdd.run(name, now);
+  }
+
+  /** @param {string} name @returns {boolean} 该媒体是否登记为远端 */
+  isRemote(name) {
+    return !!this.s.remoteHas.get(name);
+  }
+
+  /** 注销远端媒体(例如服务器后来又收到了实体文件)。 @param {string} name */
+  unregisterRemote(name) {
+    this.s.remoteDel.run(name);
   }
 }

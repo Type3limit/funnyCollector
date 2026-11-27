@@ -21,6 +21,8 @@ export const MEDIA_NAME_RE = /^[0-9a-f]{40}\.(webp|jpg|png|gif|mp4|webm)$/;
  * @property {number} [h]
  * @property {number} [duration]   秒
  * @property {string} [remoteUrl]  未上传时的原始地址（前端只能外链打开）
+ * @property {number} [size]       file 的字节数（采集端填）
+ * @property {boolean} [remote]    true = 文件在媒体对等端（家里机器）,服务器只有登记,观看走 P2P/中转
  */
 
 /**
@@ -92,6 +94,8 @@ export function validatePost(post) {
       for (const key of ['file', 'thumb']) {
         if (m?.[key] !== undefined && !MEDIA_NAME_RE.test(m[key])) errors.push(`media[${i}].${key} 文件名非法`);
       }
+      if (m?.size !== undefined && !isNum(m.size)) errors.push(`media[${i}].size 应为数字`);
+      if (m?.remote !== undefined && typeof m.remote !== 'boolean') errors.push(`media[${i}].remote 应为布尔`);
       if (m && !m.file && !m.thumb && !m.remoteUrl) errors.push(`media[${i}] 没有任何可展示的地址`);
     });
   }

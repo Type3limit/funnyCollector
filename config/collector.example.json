@@ -20,14 +20,26 @@
     "imageMaxEdge": 1600,
     "thumbMaxEdge": 480
   },
+  "mediaPeer": {
+    "enabled": true,
+    "remoteMediaKB": 1500,
+    "stun": "stun:nasbridge.online:3478",
+    "说明": "超过 remoteMediaKB 的媒体留在本机由 peer 守护进程(npm run peer)经 P2P 分发,服务器只存登记"
+  },
   "sources": {
     "telegram": {
       "enabled": true,
       "intervalMin": 5,
       "proxy": true,
       "channels": [
-        { "username": "woshadiao", "name": "每日沙雕墙" },
-        { "username": "wtmsd", "name": "奇闻异录与沙雕时刻" }
+        {
+          "username": "woshadiao",
+          "name": "每日沙雕墙"
+        },
+        {
+          "username": "wtmsd",
+          "name": "奇闻异录与沙雕时刻"
+        }
       ],
       "maxPostsPerRun": 40,
       "apiId": 0,
@@ -38,8 +50,14 @@
       "intervalMin": 5,
       "proxy": false,
       "rankings": [
-        { "rid": 1007, "name": "鬼畜" },
-        { "rid": 1024, "name": "动物" }
+        {
+          "rid": 1007,
+          "name": "鬼畜"
+        },
+        {
+          "rid": 1024,
+          "name": "动物"
+        }
       ],
       "maxPerRanking": 30,
       "hotComments": 3
@@ -48,7 +66,11 @@
       "enabled": true,
       "intervalMin": 5,
       "proxy": false,
-      "providers": ["zhihu", "baidu", "weibo"],
+      "providers": [
+        "zhihu",
+        "baidu",
+        "weibo"
+      ],
       "minFunny": 5,
       "weiboCookie": ""
     },
@@ -56,7 +78,10 @@
       "enabled": true,
       "intervalMin": 5,
       "proxy": false,
-      "forums": ["弱智", "孙笑川"],
+      "forums": [
+        "弱智",
+        "孙笑川"
+      ],
       "bduss": ""
     },
     "x": {
@@ -65,7 +90,12 @@
       "proxy": true,
       "authToken": "",
       "ct0": "",
-      "queries": [{ "query": "沙雕 filter:images min_faves:300 lang:zh", "name": "沙雕梗图" }],
+      "queries": [
+        {
+          "query": "沙雕 filter:images min_faves:300 lang:zh",
+          "name": "沙雕梗图"
+        }
+      ],
       "users": [],
       "queryIds": {}
     }

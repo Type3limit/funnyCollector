@@ -21,6 +21,7 @@ import {
   sendJson,
   sendJsonText,
 } from './http-util.js';
+import { createPeerRelay } from './peer-relay.js';
 
 export const DEFAULT_WEB_DIR = fileURLToPath(new URL('../../web/', import.meta.url));
 const MAX_MEDIA = 64 * 1024 * 1024;
@@ -37,7 +38,7 @@ const PAGE_HEADERS = {
   ...SECURITY_HEADERS,
   'Content-Security-Policy':
     "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; " +
-    "script-src 'self'; connect-src 'self'; frame-src https://player.bilibili.com https://*.bilibili.com; " +
+    "script-src 'self'; connect-src 'self'; worker-src 'self'; frame-src https://player.bilibili.com https://*.bilibili.com; " +
     "object-src 'none'; base-uri 'none'; form-action 'self'",
 };
 
@@ -68,6 +69,9 @@ export function createApp(opts) {
   const tmpDir = path.join(mediaDir, '.tmp');
   mkdirSync(tmpDir, { recursive: true });
   const db = new FeedDb(path.join(dataDir, 'fun.db'), { halfLifeHours });
+
+  // ---- 媒体对等端(P2P 控制面):家里机器的 ws 接入 + 信令转发 + 中转拉流 ----
+  const peerRelay = createPeerRelay({ ingestToken, log });
 
   // ---- hot 重算节流：反馈后至多每 hotDebounceMs 一次 ----
   /** @type {NodeJS.Timeout|null} */
@@ -108,6 +112,7 @@ export function createApp(opts) {
     const final = mediaPath(name);
     if (await exists(final)) {
       req.resume();
+      db.unregisterRemote(name); // 服务器已有实体文件,远端登记没用了
       return sendJson(res, 200, { name, created: false });
     }
     const tmp = path.join(tmpDir, `${randomUUID()}.part`);
@@ -131,6 +136,7 @@ export function createApp(opts) {
       await rm(tmp, { force: true }).catch(() => {});
       throw err;
     }
+    db.unregisterRemote(name);
     sendJson(res, 201, { name, created: true });
   }
 
@@ -142,7 +148,22 @@ export function createApp(opts) {
       etag: `"${name.slice(0, 40)}"`,
       headers: SECURITY_HEADERS,
     });
-    if (!ok) throw new HttpError(404, '没有这个文件');
+    if (ok) return;
+    // 服务器没有实体文件:登记为远端的走中转拉流(对等端经 ws 推块,这里流式转发)
+    if (!db.isRemote(name)) throw new HttpError(404, '没有这个文件');
+    const { size, stream } = await peerRelay.pullFile(name);
+    if (res.headersSent || res.destroyed) {
+      stream.destroy();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(name)] ?? 'application/octet-stream',
+      'Content-Length': size,
+      'Cache-Control': 'public, max-age=120',
+      ...SECURITY_HEADERS,
+    });
+    const { pipeline } = await import('node:stream/promises');
+    await pipeline(stream, res).catch(() => {});
   }
 
   // ---- 静态文件 ----
@@ -230,7 +251,19 @@ export function createApp(opts) {
       if (media) {
         requireMethod(req, 'HEAD', 'PUT');
         if (req.method === 'PUT') return putMedia(req, res, media[1]);
-        return sendEmpty(res, (await exists(mediaPath(media[1]))) ? 200 : 404);
+        // HEAD:服务器有实体文件、或登记为远端(对等端持有)都算"存在"
+        const onServer = await exists(mediaPath(media[1]));
+        return sendEmpty(res, onServer || db.isRemote(media[1]) ? 200 : 404);
+      }
+      if (p === '/api/ingest/remote') {
+        requireMethod(req, 'POST');
+        const body = await readJson(req, MAX_SMALL_BODY);
+        const files = body?.files;
+        if (!Array.isArray(files) || files.length > 500 || !files.every((f) => typeof f === 'string' && MEDIA_NAME_RE.test(f))) {
+          throw new HttpError(400, '需要 {files: 合法媒体文件名[]}（≤ 500 个）');
+        }
+        for (const f of files) db.registerRemote(f);
+        return sendJson(res, 200, { registered: files.length, peerOnline: peerRelay.online });
       }
       if (p === '/api/ingest/posts') {
         requireMethod(req, 'POST');
@@ -258,6 +291,19 @@ export function createApp(opts) {
         case '/api/stats':
           requireMethod(req, 'GET');
           return sendJson(res, 200, db.stats());
+        case '/api/rtc/ice':
+          requireMethod(req, 'GET');
+          return sendJson(res, 200, { iceServers: opts.iceServers ?? [], peerOnline: peerRelay.online });
+        case '/api/rtc/offer': {
+          requireMethod(req, 'POST');
+          const body = await readJson(req, 512 * 1024);
+          if (typeof body?.sdp !== 'string' || body.sdp.length < 100 || body.sdp.length > 256 * 1024) {
+            throw new HttpError(400, '需要 {sdp: offer SDP}');
+          }
+          const answer = await peerRelay.forwardOffer(body.sdp);
+          if (!answer) throw new HttpError(peerRelay.online ? 504 : 503, peerRelay.online ? '对等端应答超时' : '媒体源不在线');
+          return sendJson(res, 200, { sdp: answer, type: 'answer' });
+        }
         default:
           throw new HttpError(404, '没有这个接口');
       }
@@ -284,6 +330,8 @@ export function createApp(opts) {
     if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
     else socket.destroy(err);
   });
+
+  peerRelay.attach(server);
 
   // ---- 保留期清理 ----
   async function runRetention(now = Date.now()) {
