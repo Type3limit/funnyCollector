@@ -41,6 +41,16 @@ flowchart LR
 | `deploy/` | systemd 单元、nginx 片段 |
 | `scripts/` | 部署、Windows 计划任务、Telegram 登录 |
 
+## 一键运行包（Windows)
+
+不想装 Node、不想敲命令？去 [Releases](https://github.com/Type3limit/funnyCollector/releases) 下 `funnyCollector-win-x64.zip`（已含 Node 24 运行时和全部依赖，解压即用），双击 `启动管理面板.bat`，浏览器里打开管理面板，跟着「安装向导」走：
+
+- 状态自检：依赖 / 配置 / token / 计划任务 / Telegram 登录，缺哪项点哪项
+- 运维操作：立即采集（实时输出）、peer 启停重启、连通性检测（服务器+token / LLM / 代理）、Telegram 交互式登录（复用 Desktop 或手机号）
+- 配置编辑：表单改服务器地址、token、各来源开关/间隔/Cookie 等，敏感字段打码显示
+
+面板只在 `127.0.0.1:8877` 监听，外网访问不到。也可以在任何机器上 `npm run ui` 手动起。
+
 ## 采集端（本机）
 
 ```bash
