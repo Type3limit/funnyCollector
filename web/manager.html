@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乐子收集器 · 管理面板</title>
+<style>
+  :root {
+    --bg: #14171c; --panel: #1c2129; --panel2: #222834; --line: #2e3644;
+    --fg: #dfe5ec; --muted: #8b96a5; --accent: #4f8ef7; --ok: #3fbf6f; --warn: #e0a03c; --err: #e05555;
+    --mono: ui-monospace, Consolas, 'Cascadia Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+  header { padding: 14px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; }
+  header h1 { font-size: 17px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 18px 22px 60px; display: grid; gap: 16px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  section h2 { font-size: 14px; margin: 0 0 12px; color: var(--accent); letter-spacing: .04em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .card .k { color: var(--muted); font-size: 12px; }
+  .card .v { font-size: 15px; margin-top: 2px; word-break: break-all; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: #14371f; color: var(--ok); }
+  .pill.err { background: #3d1d1d; color: var(--err); }
+  .pill.warn { background: #3a2d12; color: var(--warn); }
+  .pill.muted { background: #262c37; color: var(--muted); }
+  button { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 13px; font-size: 13px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #1d3a66; border-color: #3564b0; }
+  button.danger:hover { border-color: var(--err); color: var(--err); }
+  button:disabled { opacity: .45; cursor: default; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  pre { background: #101318; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.5 var(--mono); overflow-x: auto; white-space: pre-wrap; word-break: break-all; max-height: 420px; overflow-y: auto; margin: 8px 0 0; }
+  input[type=text], input[type=password], input[type=number], textarea, select {
+    background: #101318; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 13px; width: 100%; font-family: inherit;
+  }
+  input[type=number] { width: 90px; }
+  textarea { font-family: var(--mono); font-size: 12px; resize: vertical; }
+  label.f { display: grid; gap: 3px; margin-bottom: 9px; }
+  label.f .lb { color: var(--muted); font-size: 12px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .srcrow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .srcrow:last-child { border-bottom: none; }
+  .srcrow .name { width: 92px; font-weight: 600; }
+  .srcrow .grow { flex: 1; min-width: 220px; }
+  details { margin-top: 4px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  summary:hover { color: var(--fg); }
+  .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel2); border: 1px solid var(--accent); border-radius: 8px; padding: 9px 14px; font-size: 13px; max-width: 420px; display: none; z-index: 9; white-space: pre-wrap; }
+  .step { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .step:last-child { border-bottom: none; }
+  .step .desc { flex: 1; }
+  .step .desc small { color: var(--muted); display: block; }
+  a { color: var(--accent); }
+  .mono { font-family: var(--mono); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>乐子收集器 · 管理面板</h1>
+  <span class="sub" id="hdr-sub">加载中…</span>
+  <span style="flex:1"></span>
+  <a href="#" id="open-feed" target="_blank" style="font-size:13px">打开信息流 ↗</a>
+</header>
+<main>
+  <section id="sec-setup">
+    <h2>安装向导</h2>
+    <div id="setup-steps"></div>
+  </section>
+
+  <section>
+    <h2>状态看板</h2>
+    <div class="grid" id="dash"></div>
+    <h2 style="margin-top:16px">各来源最近运行</h2>
+    <table id="runs-table"><thead><tr><th>来源</th><th>上次运行</th><th>上次成功</th><th>错误</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section>
+    <h2>运维操作</h2>
+    <div class="btnrow">
+      <select id="collect-source" style="width:auto">
+        <option value="">全部来源</option>
+        <option value="telegram">telegram</option>
+        <option value="bilibili">bilibili</option>
+        <option value="hotlist">hotlist</option>
+        <option value="tieba">tieba</option>
+        <option value="x">x</option>
+      </select>
+      <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="collect-dry"> 试运行(不推送)</label>
+      <button class="primary" id="btn-collect">立即采集</button>
+      <span style="width:14px"></span>
+      <button id="btn-peer-start">启动 peer</button>
+      <button id="btn-peer-restart">重启 peer</button>
+      <button class="danger" id="btn-peer-stop">停止 peer</button>
+      <span style="width:14px"></span>
+      <button id="btn-open-data">打开数据目录</button>
+    </div>
+    <div id="job-box" style="display:none">
+      <div style="margin-top:12px;font-size:13px"><b id="job-label"></b> <span id="job-status" class="pill muted"></span></div>
+      <pre id="job-out"></pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>连通性检测</h2>
+    <div class="btnrow">
+      <button data-check="server">服务器 + token</button>
+      <button data-check="llm">LLM 网关</button>
+      <button data-check="proxy">代理出口</button>
+    </div>
+    <pre id="check-out" style="display:none"></pre>
+  </section>
+
+  <section>
+    <h2>Telegram 登录</h2>
+    <div class="btnrow">
+      <button id="btn-tg-desktop" class="primary">复用本机 Telegram Desktop 登录(推荐)</button>
+      <button id="btn-tg-phone">手机号 + 验证码登录</button>
+    </div>
+    <div class="hint">Desktop 方式不需要验证码也不用申请 api_id;手机上 Telegram → 设置 → 设备 里会多一个登录。<br>
+    交互过程在下方终端里进行:看到提示后,在输入框里键入回答回车。</div>
+    <div id="tg-box" style="display:none">
+      <pre id="tg-out" style="max-height:300px"></pre>
+      <div class="btnrow" style="margin-top:8px">
+        <input type="text" id="tg-input" placeholder="在这里输入回答,回车发送" style="max-width:420px">
+        <button id="btn-tg-send">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>配置编辑</h2>
+    <div id="cfg-form"></div>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="primary" id="btn-save">保存配置</button>
+      <span class="hint">敏感项显示为 <span class="mono">__set__xxxx…</span> 时表示「已设置,不改动」;要改就直接粘贴新值覆盖。</span>
+    </div>
+    <details>
+      <summary>原始 JSON(高级)</summary>
+      <textarea id="cfg-raw" rows="14" style="margin-top:8px"></textarea>
+      <div class="btnrow" style="margin-top:6px"><button id="btn-save-raw">保存原始 JSON</button></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>采集日志(最近 60 行)</h2>
+    <pre id="log-tail" class="mono">…</pre>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+const $ = (sel, el = document) => el.querySelector(sel);
+const api = async (path, opts = {}) => {
+  const res = await fetch(path, opts.body ? { ...opts, headers: { 'content-type': 'application/json' } } : opts);
+  return res.json();
+};
+const toast = (msg, ms = 3500) => {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => (t.style.display = 'none'), ms);
+};
+const fmtTime = (ms) => (ms ? new Date(ms).toLocaleString('zh-CN', { hour12: false }) : '—');
+const ago = (ms) => {
+  if (!ms) return '—';
+  const s = Math.max(0, (Date.now() - ms) / 1000);
+  if (s < 90) return `${Math.round(s)} 秒前`;
+  if (s < 5400) return `${Math.round(s / 60)} 分钟前`;
+  if (s < 129600) return `${Math.round(s / 3600)} 小时前`;
+  return `${Math.round(s / 86400)} 天前`;
+};
+const pill = (ok, yes = '正常', no = '异常') => `<span class="pill ${ok ? 'ok' : 'err'}">${ok ? yes : no}</span>`;
+
+// ---------- 状态 ----------
+async function refresh() {
+  const s = await api('/api/status');
+  $('#hdr-sub').textContent = `${s.platform.node} · ${s.config.serverUrl || '未配置服务器'}`;
+  if (s.config.serverUrl) $('#open-feed').href = s.config.serverUrl + '/';
+
+  // 向导
+  const steps = [];
+  const step = (ok, title, desc, btn) =>
+    steps.push(`<div class="step">${pill(ok, '✓ 完成', '待处理')}<div class="desc"><b>${title}</b><small>${desc}</small></div>${btn || ''}</div>`);
+  step(s.depsReady, '依赖已安装', Object.entries(s.deps).map(([k, v]) => `${k}:${v ? '✓' : '✗'}`).join(' '),
+    s.depsReady ? '' : `<button data-act-job="npm-install">运行 npm install</button>`);
+  step(s.config.exists && !s.config.parseError, '配置文件就绪',
+    s.config.exists ? (s.config.parseError ? `解析失败: ${s.config.parseError}` : 'config/collector.json') : '还没创建,在下方「配置编辑」填好保存即可');
+  step(s.config.hasToken, 'ingest token 已填', '要和服务器 .env 里的 INGEST_TOKEN 一致;用「连通性检测」验证');
+  step(s.tasks.collector.installed, '采集计划任务', s.tasks.collector.installed ? `状态 ${s.tasks.collector.state} · 下次 ${s.tasks.collector.nextRun || '—'}` : '每 5 分钟自动采集',
+    s.tasks.collector.installed ? `<button class="danger" data-act="uninstall-collector-task">卸载</button>` : `<button data-act="install-collector-task">安装</button>`);
+  step(s.tasks.peer.installed, 'peer 计划任务', s.tasks.peer.installed ? `状态 ${s.tasks.peer.state}` : '大文件 P2P 分发守护进程,常驻',
+    s.tasks.peer.installed ? `<button class="danger" data-act="uninstall-peer-task">卸载</button>` : `<button data-act="install-peer-task">安装</button>`);
+  step(s.telegramSession, 'Telegram 已登录', s.telegramSession ? '.secrets/telegram.session 存在' : '在下方「Telegram 登录」完成');
+  $('#setup-steps').innerHTML = steps.join('');
+
+  // 看板
+  const c = s.collector || {};
+  const cards = [
+    ['本机媒体', `${s.media.files} 个文件 · ${(s.media.bytes / 1073741824).toFixed(2)} GB<br><span style="color:var(--muted)">大文件(走 P2P): ${s.media.bigFiles} 个</span>`],
+    ['已见帖子', `${c.seenCount ?? '—'} 条`],
+    ['采集任务', s.tasks.collector.installed ? `${s.tasks.collector.state} · 上次结果 ${s.tasks.collector.lastResult ?? '—'}` : '未安装'],
+    ['peer 任务', s.tasks.peer.installed ? `${s.tasks.peer.state}` : '未安装'],
+    ['Telegram', s.telegramSession ? '已登录' : '未登录'],
+  ];
+  $('#dash').innerHTML = cards.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+  // runs 表
+  const rows = (c.runs || []).map((r) => {
+    const errHtml = r.last_error ? `<span style="color:var(--err)">${escapeHtml(r.last_error).slice(0, 120)}</span>` : '<span style="color:var(--ok)">—</span>';
+    return `<tr><td><b>${r.source}</b></td><td>${ago(r.last_run_at)}<br><span class="hint">${fmtTime(r.last_run_at)}</span></td><td>${ago(r.last_ok_at)}</td><td>${errHtml}</td></tr>`;
+  });
+  $('#runs-table tbody').innerHTML = rows.join('') || '<tr><td colspan="4" style="color:var(--muted)">还没跑过采集</td></tr>';
+
+  $('#log-tail').textContent = s.logTail || '(无日志)';
+}
+const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- 任务输出轮询 ----------
+let currentJob = null;
+async function pollJob(id, boxSel, outSel, inputRow) {
+  const box = $(boxSel);
+  box.style.display = 'block';
+  const poll = async () => {
+    const j = await api(`/api/jobs/${id}?offset=${poll.offset || 0}`);
+    poll.offset = j.offset;
+    $(outSel).textContent += j.out;
+    $(outSel).scrollTop = $(outSel).scrollHeight;
+    const st = $('#job-status');
+    if (st && boxSel === '#job-box') {
+      st.className = 'pill ' + (j.status === 'running' ? 'warn' : j.status === 'ok' ? 'ok' : 'err');
+      st.textContent = { running: '运行中', ok: '完成', failed: '失败' }[j.status] || j.status;
+    }
+    if (j.status === 'running') setTimeout(poll, 900);
+    else {
+      if (inputRow) inputRow.style.display = 'none';
+      refresh();
+    }
+  };
+  poll.offset = 0;
+  $(outSel).textContent = '';
+  poll();
+}
+
+// ---------- 事件绑定 ----------
+document.body.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.act) {
+    btn.disabled = true;
+    const r = await api('/api/action', { method: 'POST', body: JSON.stringify({ name: btn.dataset.act }) });
+    toast((r.ok ? '✓ ' : '✗ ') + (r.output || r.error || '').slice(0, 300));
+    btn.disabled = false;
+    refresh();
+  }
+  if (btn.dataset.actJob) {
+    const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: btn.dataset.actJob }) });
+    if (j.id) {
+      $('#job-label').textContent = j.label;
+      pollJob(j.id, '#job-box', '#job-out');
+    } else toast(j.error || '启动失败');
+  }
+  if (btn.dataset.check) {
+    const out = $('#check-out');
+    out.style.display = 'block';
+    out.textContent = '检测中…';
+    const r = await api('/api/check', { method: 'POST', body: JSON.stringify({ target: btn.dataset.check }) });
+    out.textContent = JSON.stringify(r, null, 2);
+  }
+});
+
+$('#btn-collect').onclick = async () => {
+  const j = await api('/api/jobs', {
+    method: 'POST',
+    body: JSON.stringify({ kind: 'collect', source: $('#collect-source').value || undefined, dryRun: $('#collect-dry').checked }),
+  });
+  if (j.id) {
+    $('#job-label').textContent = j.label;
+    pollJob(j.id, '#job-box', '#job-out');
+  } else toast(j.error || '启动失败');
+};
+for (const [id, act] of [['#btn-peer-start', 'start-peer-task'], ['#btn-peer-restart', 'restart-peer-task'], ['#btn-peer-stop', 'stop-peer-task'], ['#btn-open-data', 'open-data-dir']]) {
+  $(id).onclick = async () => {
+    const r = await api('/api/action', { method: 'POST', body: JSON.stringify({ name: act }) });
+    toast((r.ok ? '✓ ' : '✗ ') + (r.output || r.error || 'done').slice(0, 300));
+    refresh();
+  };
+}
+
+// ---------- Telegram 登录 ----------
+let tgJob = null;
+const startTg = async (desktop) => {
+  const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: 'tg-login', desktop }) });
+  if (!j.id) return toast(j.error || '启动失败');
+  tgJob = j.id;
+  $('#tg-box').style.display = 'block';
+  pollJob(j.id, '#tg-box', '#tg-out', $('#tg-input').parentElement);
+};
+$('#btn-tg-desktop').onclick = () => startTg(true);
+$('#btn-tg-phone').onclick = () => startTg(false);
+const sendTg = async () => {
+  if (!tgJob) return;
+  const inp = $('#tg-input');
+  await api(`/api/jobs/${tgJob}/input`, { method: 'POST', body: JSON.stringify({ text: inp.value }) });
+  inp.value = '';
+};
+$('#btn-tg-send').onclick = sendTg;
+$('#tg-input').addEventListener('keydown', (e) => e.key === 'Enter' && sendTg());
+
+// ---------- 配置编辑 ----------
+const SOURCE_LABELS = { telegram: 'Telegram', bilibili: 'B站', hotlist: '热榜', tieba: '贴吧', x: 'X(Twitter)' };
+let cfgObj = null;
+
+function field(label, path, type = 'text', hint = '') {
+  return { label, path, type, hint };
+}
+const FIELDS = [
+  field('服务器地址', 'server.url'),
+  field('ingest token(敏感)', 'server.ingestToken'),
+  field('LLM baseUrl', 'llm.baseUrl'),
+  field('LLM apiKey(敏感)', 'llm.apiKey'),
+  field('LLM 模型', 'llm.model'),
+  field('HTTP 代理', 'proxy.http'),
+  field('大文件阈值 KB(超过走 P2P)', 'mediaPeer.remoteMediaKB', 'number'),
+];
+const SOURCE_SECRET_FIELDS = {
+  telegram: [field('apiHash(敏感,Desktop 登录可不填)', 'apiHash'), field('apiId', 'apiId', 'number')],
+  hotlist: [field('微博 Cookie(敏感,不填则跳过微博)', 'weiboCookie')],
+  tieba: [field('BDUSS(敏感,不填用公开接口)', 'bduss')],
+  x: [field('auth_token(敏感)', 'authToken'), field('ct0(敏感)', 'ct0')],
+  bilibili: [],
+};
+const getPath = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
+const setPath = (obj, path, v) => {
+  const keys = path.split('.');
+  let o = obj;
+  for (const k of keys.slice(0, -1)) o = o[k] ??= {};
+  o[keys.at(-1)] = v;
+};
+
+async function loadConfig() {
+  const r = await api('/api/config');
+  cfgObj = r.config;
+  $('#cfg-raw').value = JSON.stringify(cfgObj, null, 2);
+  renderForm();
+}
+function renderForm() {
+  const parts = [];
+  parts.push('<div class="grid">');
+  for (const f of FIELDS) {
+    const v = getPath(cfgObj, f.path) ?? '';
+    parts.push(`<label class="f"><span class="lb">${f.label}</span><input type="${f.type}" data-path="${f.path}" value="${escapeHtml(v)}"></label>`);
+  }
+  parts.push('</div><h2 style="margin-top:6px">来源开关</h2>');
+  for (const [key, label] of Object.entries(SOURCE_LABELS)) {
+    const src = cfgObj.sources?.[key];
+    if (!src) continue;
+    const secretInputs = (SOURCE_SECRET_FIELDS[key] || [])
+      .map((f) => `<label class="f grow"><span class="lb">${f.label}</span><input type="${f.type}" data-path="sources.${key}.${f.path}" value="${escapeHtml(getPath(src, f.path) ?? '')}"></label>`)
+      .join('');
+    parts.push(`<div class="srcrow">
+      <span class="name">${label}</span>
+      <label style="font-size:13px"><input type="checkbox" data-path="sources.${key}.enabled" ${src.enabled ? 'checked' : ''}> 启用</label>
+      <label style="font-size:13px;color:var(--muted)">间隔 <input type="number" data-path="sources.${key}.intervalMin" value="${src.intervalMin ?? 5}" style="width:64px"> 分钟</label>
+      <label style="font-size:13px;color:var(--muted)"><input type="checkbox" data-path="sources.${key}.proxy" ${src.proxy ? 'checked' : ''}> 走代理</label>
+      ${secretInputs}
+    </div>`);
+  }
+  $('#cfg-form').innerHTML = parts.join('');
+}
+function collectForm() {
+  const cfg = structuredClone(cfgObj);
+  for (const el of $('#cfg-form').querySelectorAll('input[data-path]')) {
+    const path = el.dataset.path;
+    let v;
+    if (el.type === 'checkbox') v = el.checked;
+    else if (el.type === 'number') v = Number(el.value) || 0;
+    else v = el.value;
+    setPath(cfg, path, v);
+  }
+  return cfg;
+}
+$('#btn-save').onclick = async () => {
+  const cfg = collectForm();
+  const r = await api('/api/config', { method: 'PUT', body: JSON.stringify(cfg) });
+  if (r.ok) {
+    toast('✓ 配置已保存');
+    loadConfig();
+    refresh();
+  } else toast('✗ ' + (r.error || '保存失败'));
+};
+$('#btn-save-raw').onclick = async () => {
+  try {
+    const cfg = JSON.parse($('#cfg-raw').value);
+    const r = await api('/api/config', { method: 'PUT', body: JSON.stringify(cfg) });
+    if (r.ok) {
+      toast('✓ 配置已保存');
+      loadConfig();
+      refresh();
+    } else toast('✗ ' + (r.error || '保存失败'));
+  } catch (err) {
+    toast('✗ JSON 语法错误: ' + err.message);
+  }
+};
+
+refresh();
+loadConfig();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

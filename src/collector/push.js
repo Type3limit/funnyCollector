@@ -1,5 +1,6 @@
 // 推送到服务端:媒体 HEAD → PUT;大文件(mediaPeer 开启时)只登记为远端、不传实体,观看走 P2P/中转。
-import { readFile, statSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const POST_BATCH = 20;

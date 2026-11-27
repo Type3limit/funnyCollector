@@ -13,7 +13,8 @@
     "tg:login": "node scripts/tg-login.js",
     "tg:login:desktop": "node scripts/tg-login.js --desktop",
     "test": "node --test",
-    "peer": "node src/media-peer/index.js"
+    "peer": "node src/media-peer/index.js",
+    "ui": "node src/manager/index.js"
   },
   "dependencies": {
     "ws": "^8.23.0"
