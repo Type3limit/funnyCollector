@@ -72,12 +72,9 @@ export async function collect(ctx) {
   // 每次最多拉 40 个（核心默认一次只处理 40 条，其余下次再拉）
   let commentsBlocked = false;
   let commentFetches = 0;
-  for (const { rid, name: rname } of cfg.rankings || []) {
-    const channel = `B站·${rname}排行`;
-    const data = await json(await ctx.fetch(`https://api.bilibili.com/x/web-interface/ranking/v2?rid=${rid}&type=all`, { headers }));
-    if (data.code === -101) throw new NeedsLoginError('bilibili', '排行榜要求登录，接口策略变了');
-    if (data.code !== 0) throw new Error(`排行榜 rid=${rid} code=${data.code} ${data.message}`);
-    const list = (data.data?.list || []).slice(0, perRanking);
+
+  async function collectList(rawList, channel) {
+    const list = (rawList || []).slice(0, perRanking);
     let stale = 0;
     for (const [i, v] of list.entries()) {
       if (now - v.pubdate * 1000 > MAX_AGE_MS) {
@@ -109,6 +106,19 @@ export async function collect(ctx) {
       items.push(mapVideo(v, i + 1, channel, comments));
     }
     ctx.log(`${channel}: ${list.length - stale} 条${stale ? `（跳过 ${stale} 条超过 30 天的旧稿）` : ''}`);
+  }
+
+  for (const { rid, name: rname } of cfg.rankings || []) {
+    const channel = `B站·${rname}排行`;
+    const data = await json(await ctx.fetch(`https://api.bilibili.com/x/web-interface/ranking/v2?rid=${rid}&type=all`, { headers }));
+    if (data.code === -101) throw new NeedsLoginError('bilibili', '排行榜要求登录，接口策略变了');
+    if (data.code !== 0) throw new Error(`排行榜 rid=${rid} code=${data.code} ${data.message}`);
+    await collectList(data.data?.list, channel);
+  }
+  if (cfg.popular) {
+    const data = await json(await ctx.fetch(`https://api.bilibili.com/x/web-interface/popular?ps=${perRanking}&pn=1`, { headers }));
+    if (data.code !== 0) throw new Error(`综合热门 code=${data.code} ${data.message}`);
+    await collectList(data.data?.list, 'B站·综合热门');
   }
   return items;
 }

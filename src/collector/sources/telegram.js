@@ -10,10 +10,12 @@ export const name = 'telegram';
 export async function collect(ctx) {
   const cfg = ctx.config || {};
   const channels = cfg.channels || [];
-  const maxPosts = cfg.maxPostsPerRun ?? 40;
+  const windowSize = cfg.maxPostsPerRun ?? 40;
+  const totalBudget = Math.max(1, Math.min(windowSize, ctx.limit ?? Infinity));
+  const perChannel = Math.max(1, Math.ceil(totalBudget / Math.max(1, channels.length)));
   const useMtproto = !!(cfg.apiId && cfg.apiHash && existsSync(join(ctx.secretsDir, 'telegram.session')));
 
-  /** @type {{fetchChannel(username: string, name: string, maxPosts: number): Promise<any[]>, close(): Promise<void>} | null} */
+  /** @type {{fetchChannel(username: string, name: string, maxNew: number, windowSize?: number): Promise<any[]>, close(): Promise<void>} | null} */
   let client = null;
   if (useMtproto) {
     const { openMtproto } = await import('./telegram-mtproto.js');
@@ -25,10 +27,12 @@ export async function collect(ctx) {
   const errors = [];
   try {
     for (const { username, name: channelName } of channels) {
+      const allow = Math.min(perChannel, totalBudget - items.length);
+      if (allow <= 0) break;
       try {
         const got = client
-          ? await client.fetchChannel(username, channelName, maxPosts)
-          : await fetchChannelWeb(ctx, username, channelName, maxPosts);
+          ? await client.fetchChannel(username, channelName, allow, windowSize)
+          : await fetchChannelWeb(ctx, username, channelName, allow);
         ctx.log(`@${username}: ${got.length} 条`);
         items.push(...got);
       } catch (err) {

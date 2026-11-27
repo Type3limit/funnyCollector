@@ -1,6 +1,6 @@
 {
   "name": "funny-collector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "乐子收集器：从 Telegram / B站 / 贴吧 / 热榜 / X 采集段子、梗图、离谱新闻，LLM 打分后做成朋友圈式信息流。",
   "type": "module",

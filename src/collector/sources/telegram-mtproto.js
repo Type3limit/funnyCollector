@@ -10,6 +10,18 @@ const LOGIN_HINT = '在仓库根目录运行 npm run tg:login 登录 Telegram（
 const FLOOD_SLEEP_MAX_S = 60;
 const COMMENT_FETCH = 30;
 const TOP_COMMENTS = 3;
+const DOWNLOAD_TIMEOUT_MS = 45_000;
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(label)), ms);
+      timer.unref?.();
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
 
 // ---------- 纯函数（测试用 GramJS 风格的普通对象即可） ----------
 
@@ -301,7 +313,7 @@ export async function openMtproto(ctx) {
     const out = { kind: info.kind };
     for (const k of ['w', 'h', 'duration', 'size']) if (info[k]) out[k] = info[k];
     if (info.download === 'full') {
-      const buf = await client.downloadMedia(msg, {});
+      const buf = await withTimeout(client.downloadMedia(msg, {}), DOWNLOAD_TIMEOUT_MS, '媒体下载超时');
       if (Buffer.isBuffer(buf) && buf.length) out.buffer = buf;
     }
     if (info.kind !== 'image') {
@@ -309,7 +321,7 @@ export async function openMtproto(ctx) {
       const thumbs = msg.media.document?.thumbs ?? [];
       const thumb = largestPhotoSize(thumbs) ?? thumbs.find((t) => t.className === 'PhotoCachedSize' || t.className === 'PhotoStrippedSize');
       if (thumb?.type) {
-        const poster = await client.downloadMedia(msg, { thumb: thumb.type }).catch(() => undefined);
+        const poster = await withTimeout(client.downloadMedia(msg, { thumb: thumb.type }), DOWNLOAD_TIMEOUT_MS, '缩略图下载超时').catch(() => undefined);
         if (Buffer.isBuffer(poster) && poster.length) out.posterBuffer = poster;
       }
     }
@@ -329,14 +341,15 @@ export async function openMtproto(ctx) {
   }
 
   return {
-    async fetchChannel(username, name, maxPosts) {
+    async fetchChannel(username, name, maxNew, windowSize = Math.max(maxNew, 40)) {
       try {
         const entity = await client.getEntity(username);
         // 多取几条，避免相册被截断在窗口边缘
-        const messages = await client.getMessages(entity, { limit: maxPosts + 9 });
-        const groups = groupMessages([...messages], maxVideoBytes).slice(0, maxPosts);
+        const messages = await client.getMessages(entity, { limit: windowSize + 9 });
+        const groups = groupMessages([...messages], maxVideoBytes).slice(0, windowSize);
         const items = [];
         for (const group of groups) {
+          if (items.length >= maxNew) break;
           const sourceId = `${username}/${group[0].id}`;
           if (ctx.isSeen?.(sourceId)) continue;
           const media = [];

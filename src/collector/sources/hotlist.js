@@ -40,9 +40,69 @@ export function parseWeibo(json) {
     });
 }
 
+/** @param {any} json @returns {HotEntry[]} */
+export function parseBilibili(json) {
+  return (json?.list || [])
+    .filter((d) => d.stat_datas?.is_commercial !== '1' && (d.show_name || d.keyword))
+    .map((d, i) => {
+      const title = (d.show_name || d.keyword).trim();
+      const kw = (d.keyword || d.show_name).trim();
+      return {
+        title,
+        url: `https://search.bilibili.com/all?keyword=${encodeURIComponent(kw)}`,
+        rank: Number.isFinite(d.pos) && d.pos > 0 ? d.pos : i + 1,
+      };
+    });
+}
+
+/** @param {any} json @returns {HotEntry[]} */
+export function parseDouyin(json) {
+  return (json?.word_list || [])
+    .filter((d) => d.word)
+    .map((d, i) => {
+      const title = d.word.trim();
+      return {
+        title,
+        url: `https://www.douyin.com/search/${encodeURIComponent(title)}`,
+        rank: i + 1,
+      };
+    });
+}
+
+/** @param {any} json @returns {HotEntry[]} */
+export function parseToutiao(json) {
+  return (json?.data || [])
+    .filter((d) => d.Title)
+    .map((d, i) => {
+      const title = d.Title.trim();
+      return {
+        title,
+        url: d.ClusterIdStr
+          ? `https://www.toutiao.com/trending/${d.ClusterIdStr}/`
+          : d.Url || `https://so.toutiao.com/search?keyword=${encodeURIComponent(title)}`,
+        rank: i + 1,
+      };
+    });
+}
+
+/** @param {any} json @returns {HotEntry[]} */
+export function parseV2ex(json) {
+  return (Array.isArray(json) ? json : [])
+    .filter((d) => d?.title && d?.node?.name !== 'promotions')
+    .map((d, i) => ({
+      title: d.title.trim(),
+      url: d.url || `https://www.v2ex.com/t/${d.id}`,
+      rank: i + 1,
+    }));
+}
+
 const PROVIDERS = {
   zhihu: { channel: '知乎热榜', url: 'https://api.zhihu.com/topstory/hot-lists/total?limit=50', parse: parseZhihu },
   baidu: { channel: '百度热搜', url: 'https://top.baidu.com/api/board?platform=wise&tab=realtime', parse: parseBaidu },
+  bilibili: { channel: 'B站热搜', url: 'https://s.search.bilibili.com/main/hotword', parse: parseBilibili },
+  douyin: { channel: '抖音热榜', url: 'https://www.iesdouyin.com/web/api/v2/hotsearch/billboard/word/', parse: parseDouyin },
+  toutiao: { channel: '头条热榜', url: 'https://www.toutiao.com/hot-event/hot-board/?origin=toutiao_pc', parse: parseToutiao },
+  v2ex: { channel: 'V2EX热门', url: 'https://www.v2ex.com/api/topics/hot.json', parse: parseV2ex, proxy: true },
   weibo: { channel: '微博热搜', url: 'https://weibo.com/ajax/side/hotSearch', parse: parseWeibo, cookie: 'weiboCookie' },
 };
 
@@ -93,7 +153,8 @@ export async function collect(ctx) {
       headers.Referer = 'https://weibo.com/';
     }
     try {
-      const res = await ctx.fetch(def.url, { headers });
+      const fetchOpts = def.proxy !== undefined ? { headers, proxy: def.proxy } : { headers };
+      const res = await ctx.fetch(def.url, fetchOpts);
       if ((res.status === 401 || res.status === 403) && def.cookie) {
         await res.body?.cancel().catch(() => {});
         loginErrors.push(new NeedsLoginError('hotlist', `${def.channel} Cookie 失效（HTTP ${res.status}），请更新 sources.hotlist.${def.cookie}`));

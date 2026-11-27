@@ -1,44 +1,111 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="mode-home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>乐子收集器</title>
   <link rel="icon" id="favicon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ededed" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="noindex, nofollow">
+  <link rel="preload" href="style.css" as="style">
+  <link rel="modulepreload" href="app.js">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="mode-home">
   <div id="app">
     <header class="topbar">
-      <div class="topbar-row">
-        <h1 class="brand">乐子收集器</h1>
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="#07c160"/>
+            <path d="M8 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M13.6 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M8.2 14.3c1 1.6 2.3 2.3 3.8 2.3s2.8-.7 3.8-2.3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-text">乐子收集器</span>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="浏览模式">
+          <button type="button" role="tab" data-tab="home" class="tab active" aria-selected="true">首页</button>
+          <button type="button" role="tab" data-tab="best" class="tab" aria-selected="false">精选</button>
+          <button type="button" role="tab" data-tab="latest" class="tab" aria-selected="false">最新</button>
+          <button type="button" role="tab" data-tab="fav" class="tab" aria-selected="false">收藏</button>
+        </nav>
+
         <div class="top-actions">
-          <button type="button" class="icon-btn" id="btn-refresh" title="刷新" aria-label="刷新">⟳</button>
-          <button type="button" class="icon-btn" id="btn-boss" title="老板键（Esc）" aria-label="老板键">▦</button>
-          <button type="button" class="icon-btn" id="btn-settings" title="设置" aria-label="设置" aria-expanded="false">⚙</button>
+          <button type="button" class="icon-btn" id="btn-refresh" title="刷新" aria-label="刷新">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-boss" title="老板键 (Esc)" aria-label="老板键">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <line x1="9" y1="10" x2="9" y2="20"/>
+              <line x1="15" y1="10" x2="15" y2="20"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-settings" title="设置" aria-label="设置" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
         </div>
       </div>
-      <nav class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="best" class="tab active">精选</button>
-        <button type="button" role="tab" data-tab="latest" class="tab">最新</button>
-        <button type="button" role="tab" data-tab="fav" class="tab">收藏</button>
-      </nav>
-      <div class="chips" id="chips"></div>
+
+      <div class="chips-bar" id="chips-bar" hidden>
+        <div class="chips" id="chips"></div>
+      </div>
     </header>
 
     <div class="settings" id="settings" hidden>
-      <label class="setting"><input type="checkbox" data-setting="stealth"><span><b>摸鱼模式</b><small>所有图片视频先模糊，悬停 / 点一下才显示；视频静音</small></span></label>
-      <label class="setting"><input type="checkbox" data-setting="disguise"><span><b>伪装标题</b><small>标签页显示成「工作簿1 - Excel」</small></span></label>
-      <div class="setting-foot"><span id="stats-line"></span></div>
+      <label class="setting">
+        <input type="checkbox" data-setting="stealth">
+        <span><b>摸鱼模式</b><small>图片和视频先模糊，悬停或轻点才显示；视频保持静音</small></span>
+      </label>
+      <label class="setting">
+        <input type="checkbox" data-setting="disguise">
+        <span><b>伪装标题</b><small>标签页显示成「工作簿1 - Excel」</small></span>
+      </label>
+      <div class="setting-foot"><span id="stats-line">加载统计中…</span></div>
     </div>
 
-    <main id="feed" class="feed" aria-live="polite"></main>
-    <div id="feed-status" class="feed-status"></div>
-    <div id="sentinel" class="sentinel"></div>
+    <section id="home-view" class="home-view" aria-label="首页速刷">
+      <div id="swipe-stage" class="swipe-stage" tabindex="0"></div>
+      <div class="swipe-nav" id="swipe-nav" aria-label="切换段子">
+        <button type="button" class="swipe-nav-btn" id="btn-prev-slide" title="上一条 (↑ / K)" aria-label="上一条">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </button>
+        <span class="swipe-counter" id="swipe-counter">0 / 0</span>
+        <button type="button" class="swipe-nav-btn" id="btn-next-slide" title="下一条 (↓ / J)" aria-label="下一条">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="list-view" class="list-view" hidden>
+      <main id="feed" class="feed" aria-live="polite"></main>
+      <div id="feed-status" class="feed-status"></div>
+      <div id="sentinel" class="sentinel"></div>
+    </section>
+  </div>
+
+  <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div id="sheet-backdrop" class="sheet-backdrop"></div>
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <span class="sheet-title" id="sheet-title">详情与热评</span>
+        <button type="button" class="sheet-close" id="sheet-close" aria-label="关闭">✕</button>
+      </div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
   </div>
 
   <div id="lightbox" class="lightbox" hidden>
@@ -50,7 +117,6 @@
   </div>
 
   <div id="toast" class="toast" hidden></div>
-
   <div id="boss" class="boss" hidden></div>
 
   <script type="module" src="app.js"></script>

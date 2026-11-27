@@ -328,6 +328,7 @@ export async function main(argv = process.argv.slice(2)) {
       const ctx = {
         config: cfg,
         rootConfig: config,
+        limit: args.limit,
         fetch: (url, init = {}) => baseFetch(url, { proxy: proxyDefault, ...init }),
         state: state.kv(name),
         log: slog,

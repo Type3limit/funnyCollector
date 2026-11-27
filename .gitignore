@@ -3,3 +3,4 @@ data/
 .secrets/
 config/collector.json
 *.log
+release-build/

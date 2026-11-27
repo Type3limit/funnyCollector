@@ -44,6 +44,7 @@
  * @typedef {object} SourceContext
  * @property {any} config                         collector.json 里 sources.<name> 配置块
  * @property {any} rootConfig                     整个 collector.json（取 proxy 等全局项）
+ * @property {number} [limit]                      本轮单源最多处理条数（run.js --limit）
  * @property {(url: string, init?: RequestInit & {proxy?: boolean, timeoutMs?: number}) => Promise<Response>} fetch
  *           proxy 缺省取本源配置的 proxy 开关
  * @property {{get(key: string): any, set(key: string, value: any): void}} state   本源私有的持久化 KV（游标等）

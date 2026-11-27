@@ -1,7 +1,7 @@
 // 统一的帖子结构：采集端产出、服务端校验/存储/下发都用这一份定义。
 
 /** 允许的来源标识。 */
-export const SOURCES = Object.freeze(['telegram', 'bilibili', 'tieba', 'hotlist', 'x']);
+export const SOURCES = Object.freeze(['telegram', 'bilibili', 'tieba', 'hotlist', 'jandan', 'hupu', 'douban', 'lemmy', 'x']);
 
 /** LLM 判定的内容类型。 */
 export const CATEGORIES = Object.freeze(['梗图', '段子', '离谱新闻', '视频', '表情包', '其他']);

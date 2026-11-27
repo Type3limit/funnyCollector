@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS posts (
   fav_at       INTEGER,                  -- NULL = 未收藏
   data         TEXT NOT NULL             -- 完整 Post JSON
 );
-CREATE INDEX IF NOT EXISTS posts_best    ON posts(hot DESC, id) WHERE hidden = 0 AND seen = 0;
+CREATE INDEX IF NOT EXISTS posts_best       ON posts(hot DESC, id) WHERE hidden = 0 AND seen = 0;
+CREATE INDEX IF NOT EXISTS posts_best_funny ON posts(hot DESC, id) WHERE hidden = 0 AND seen = 0 AND funny >= 5;
 CREATE INDEX IF NOT EXISTS posts_latest  ON posts(published_at DESC, id) WHERE hidden = 0;
 CREATE INDEX IF NOT EXISTS posts_fav     ON posts(fav_at DESC, id) WHERE fav_at IS NOT NULL;
 CREATE INDEX IF NOT EXISTS posts_channel ON posts(source, channel, published_at);

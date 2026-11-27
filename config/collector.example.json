@@ -1,7 +1,7 @@
 {
   "server": {
     "url": "https://nasbridge.online/fun",
-    "ingestToken": "填服务端 .env 里的 INGEST_TOKEN"
+    "ingestToken": ""
   },
   "llm": {
     "baseUrl": "http://127.0.0.1:3425/v1",
@@ -39,6 +39,18 @@
         {
           "username": "wtmsd",
           "name": "奇闻异录与沙雕时刻"
+        },
+        {
+          "username": "ruheyushadiaoxiangchu",
+          "name": "如何与沙雕相处"
+        },
+        {
+          "username": "goworkbitch",
+          "name": "上班划水之无聊图"
+        },
+        {
+          "username": "FoolishTraceWind",
+          "name": "Foolish TraceWind"
         }
       ],
       "maxPostsPerRun": 40,
@@ -59,6 +71,7 @@
           "name": "动物"
         }
       ],
+      "popular": true,
       "maxPerRanking": 30,
       "hotComments": 3
     },
@@ -69,6 +82,10 @@
       "providers": [
         "zhihu",
         "baidu",
+        "bilibili",
+        "douyin",
+        "toutiao",
+        "v2ex",
         "weibo"
       ],
       "minFunny": 5,
@@ -80,9 +97,81 @@
       "proxy": false,
       "forums": [
         "弱智",
-        "孙笑川"
+        "孙笑川",
+        "滑稽"
       ],
       "bduss": ""
+    },
+    "jandan": {
+      "enabled": true,
+      "intervalMin": 5,
+      "proxy": false,
+      "boards": [
+        "top4hr",
+        "pic",
+        "treehole"
+      ],
+      "maxPerBoard": 30,
+      "hotComments": 3
+    },
+    "hupu": {
+      "enabled": true,
+      "intervalMin": 10,
+      "proxy": false,
+      "topics": [
+        {
+          "id": 34,
+          "name": "步行街主干道"
+        }
+      ],
+      "pages": 2,
+      "maxPerRun": 20,
+      "hotComments": 3
+    },
+    "douban": {
+      "enabled": true,
+      "intervalMin": 10,
+      "proxy": false,
+      "groups": [
+        {
+          "id": "648102",
+          "name": "可爱事物分享"
+        },
+        {
+          "id": "652046",
+          "name": "豆瓣劝分小组"
+        },
+        {
+          "id": "blabla",
+          "name": "豆瓣π组"
+        },
+        {
+          "id": "719947",
+          "name": "啊这恐惧竟该死的甜美"
+        }
+      ],
+      "maxPerGroup": 20
+    },
+    "lemmy": {
+      "enabled": true,
+      "intervalMin": 15,
+      "proxy": true,
+      "instance": "https://lemmy.world",
+      "communities": [
+        {
+          "name": "memes",
+          "label": "Memes"
+        },
+        {
+          "name": "funny",
+          "label": "Funny"
+        },
+        {
+          "name": "aww",
+          "label": "萌宠"
+        }
+      ],
+      "maxPerCommunity": 15
     },
     "x": {
       "enabled": false,

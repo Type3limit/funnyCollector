@@ -11,12 +11,13 @@
 // - ICE 失败的 peer 整个重建,不做原地 ice restart(NAS Bridge 修过的坑 d8869d0)。
 // - 分块 64 KB,高低水位 4 MB / 512 KB(NAS Bridge 实测参数)。
 // - werift 那种进程级崩溃不存在,但原生库在退出阶段可能崩,退出用 process.exit 兜底。
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import { appendFileSync, createReadStream, existsSync, mkdirSync, renameSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
+import { createRequire, } from 'node:module';
+import { inspect } from 'node:util';
 import WebSocket from 'ws';
 
 const require = createRequire(import.meta.url);
@@ -33,8 +34,29 @@ const MAX_PEERS = 12; // 同时存在的 RTCPeerConnection 上限
 const OFFER_TIMEOUT_MS = 20_000; // gathering + 应答整体上限,要比服务器中转超时短
 const WS_PULL_CREDIT = 2 * 1024 * 1024; // 中转初始额度
 const WS_RECONNECT_MAX_MS = 30_000;
+const LOG_MAX_BYTES = 5 * 1024 * 1024;
 
-const log = (...a) => console.log(new Date().toISOString().slice(5, 19), '[peer]', ...a);
+let peerLogFile = '';
+function setPeerLogFile(file) {
+  peerLogFile = file || '';
+  if (!peerLogFile) return;
+  try {
+    mkdirSync(dirname(peerLogFile), { recursive: true });
+    if (statSync(peerLogFile).size > LOG_MAX_BYTES) renameSync(peerLogFile, `${peerLogFile}.1`);
+  } catch {}
+}
+
+const log = (...a) => {
+  const ts = new Date().toLocaleString('sv-SE', { hour12: false });
+  const msg = a.map((x) => (typeof x === 'string' ? x : x instanceof Error ? x.stack || x.message : inspect(x, { depth: 2 }))).join(' ');
+  const line = `${ts} [peer] ${msg}`;
+  console.log(line);
+  if (peerLogFile) {
+    try {
+      appendFileSync(peerLogFile, `${line}\n`);
+    } catch {}
+  }
+};
 
 /**
  * 把 SDP 里 0.0.0.0 的 host candidate 换成真实局域网 IPv4(保留 IPv6 与 srflx)。
@@ -174,7 +196,8 @@ async function answerOffer(offer, { iceServers, mediaDir, lanIps }) {
  * @param {{serverUrl: string, token: string, mediaDir: string, stun?: string, logFile?: string}} cfg
  */
 export async function startMediaPeer(cfg) {
-  const { serverUrl, token, mediaDir, stun } = cfg;
+  const { serverUrl, token, mediaDir, stun, logFile } = cfg;
+  if (logFile) setPeerLogFile(logFile);
   const iceServers = stun ? [{ urls: [stun] }] : [];
   const lanIps = lanIPv4s();
   log('启动 mediaDir=', mediaDir, 'stun=', stun || '(无)', 'lan:', lanIps.join(','));
@@ -376,6 +399,7 @@ if (isMain) {
     token: process.env.PEER_TOKEN || config.server?.ingestToken,
     mediaDir,
     stun,
+    logFile: process.env.PEER_LOG_FILE || join(dataDir, 'peer.log'),
   });
   const quit = (sig) => {
     console.log(`收到 ${sig},退出`);

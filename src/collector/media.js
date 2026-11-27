@@ -3,12 +3,21 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { dhashFromPixels } from './dedupe.js';
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const run = promisify(execFile);
+
+/** 优先使用仓库内自带 bin/<name>.exe（一键包便携目录），回退系统 PATH。 */
+export function resolveBin(name) {
+  const exe = process.platform === 'win32' ? `${name}.exe` : name;
+  const local = join(ROOT, 'bin', exe);
+  return existsSync(local) ? local : name;
+}
 export const LLM_EDGE = 768;
 export const LLM_MAX_IMAGES = 4;
 const MB = 1024 * 1024;
@@ -94,7 +103,7 @@ async function webpThumb(buf, edge) {
 /** ffprobe 取时长 / 宽高 @param {string} file */
 async function probe(file) {
   try {
-    const { stdout } = await run('ffprobe', [
+    const { stdout } = await run(resolveBin('ffprobe'), [
       '-v', 'error', '-select_streams', 'v:0',
       '-show_entries', 'format=duration:stream=width,height', '-of', 'json', file,
     ], { windowsHide: true, timeout: 30_000 });
@@ -111,7 +120,7 @@ async function probe(file) {
 
 /** ffmpeg 输出一帧 JPEG（-vf 自定） @param {string} file @param {string[]} pre @param {string} vf */
 async function ffmpegFrame(file, pre, vf) {
-  const { stdout } = await run('ffmpeg', [
+  const { stdout } = await run(resolveBin('ffmpeg'), [
     '-v', 'error', ...pre, '-i', file, '-vf', vf, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'mjpeg', 'pipe:1',
   ], { windowsHide: true, timeout: 60_000, encoding: 'buffer', maxBuffer: 64 * MB });
   if (!stdout.length) throw new Error('ffmpeg 没有输出帧');

@@ -1,6 +1,6 @@
 # 乐子收集器 funnyCollector
 
-从 Telegram 频道、B站、贴吧、热榜、X 抓段子 / 梗图 / 离谱新闻，用本机大模型（`devin/swe-2-1`）判定好不好笑、打标签、写梗解释、过滤广告 / 灾难 / NSFW，推到 **https://nasbridge.online/fun/**（公开，无需登录），手机、公司电脑打开就是朋友圈式信息流。
+从 Telegram 频道、B站、贴吧、煎蛋、虎扑、豆瓣、Lemmy、热榜、X 抓段子 / 梗图 / 离谱新闻，用本机大模型（`devin/swe-2-1`）判定好不好笑、打标签、写梗解释、过滤广告 / 灾难 / NSFW，推到 **https://nasbridge.online/fun/**（公开，无需登录），手机、公司电脑打开就是朋友圈式信息流。
 
 ```mermaid
 flowchart LR
@@ -73,11 +73,14 @@ pwsh -File scripts/install-task.ps1                                     # 注册
 
 | 来源 | 现状 | 需要你做的 |
 |---|---|---|
-| Telegram @woshadiao 每日沙雕墙 | 已登录，走 MTProto（没登录时退回 t.me/s 网页预览） | 无 |
-| Telegram @wtmsd 奇闻异录与沙雕时刻 | 已登录，走 MTProto（这个频道关了网页预览，必须登录） | 无 |
-| B站 鬼畜 / 动物排行（rid 1007 / 1024） | 免登录；热评接口请求太密会被 412 限流，单次最多 40 次、遇 412 本轮停 | 无 |
-| 贴吧 弱智吧 / 孙笑川吧 | 免登录（安卓客户端接口），每吧每次约 12 帖 | 被拦时填 `sources.tieba.bduss` |
-| 热榜 知乎 / 百度 | 免登录 | 无 |
+| Telegram @woshadiao / @wtmsd / @ruheyushadiaoxiangchu / @goworkbitch / @FoolishTraceWind | 已登录，走 MTProto（没登录时退回 t.me/s 网页预览） | 无 |
+| B站 鬼畜 / 动物排行（rid 1007 / 1024）+ 综合热门 | 免登录；热评接口请求太密会被 412 限流，单次最多 40 次、遇 412 本轮停 | 无 |
+| 贴吧 弱智吧 / 孙笑川吧 / 滑稽吧 | 免登录（安卓客户端接口），每吧每次约 12 帖 | 被拦时填 `sources.tieba.bduss` |
+| 煎蛋 4 小时热榜 / 无聊图 / 树洞 | 免登录，附高赞蛋友吐槽 | 无 |
+| 虎扑 步行街主干道 | 免登录，附高赞亮评与配图 | 无 |
+| 豆瓣小组 可爱事物 / 劝分 / π组 / 甜美小组 | 免登录 | 无 |
+| Lemmy c/memes / c/funny / c/aww | 免登录，走代理 | 无 |
+| 热榜 知乎 / 百度 / B站热搜 / 抖音 / 头条 / V2EX | 免登录（V2EX 走代理） | 无 |
 | 热榜 微博热搜 | 没 Cookie 返回 403，自动跳过 | 填 `sources.hotlist.weiboCookie` |
 | X | 默认关闭 | 见下方 X |
 

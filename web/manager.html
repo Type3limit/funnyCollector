@@ -1,418 +1,1109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>乐子收集器 · 管理面板</title>
+<title>乐子收集器 · 管理</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
   :root {
-    --bg: #14171c; --panel: #1c2129; --panel2: #222834; --line: #2e3644;
-    --fg: #dfe5ec; --muted: #8b96a5; --accent: #4f8ef7; --ok: #3fbf6f; --warn: #e0a03c; --err: #e05555;
-    --mono: ui-monospace, Consolas, 'Cascadia Mono', monospace;
+    --bg: #f4f4f6;
+    --surface: #ffffff;
+    --subtle: #f9f9fb;
+    --ink: #18181b;
+    --muted: #71717a;
+    --line: #e4e4e7;
+    --line-strong: #a1a1aa;
+    --green: #07c160;
+    --link: #576b95;
+    --red: #dc2626;
+    --amber: #b45309;
+    --btn-bg: #18181b;
+    --btn-fg: #ffffff;
+    --mono: ui-monospace, SFMono-Regular, Consolas, "Cascadia Mono", monospace;
+    color-scheme: light dark;
   }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111113;
+      --surface: #1c1c1e;
+      --subtle: #242427;
+      --ink: #f4f4f5;
+      --muted: #8e8e93;
+      --line: #2c2c2e;
+      --line-strong: #52525b;
+      --link: #8fa6d6;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --btn-bg: #f4f4f5;
+      --btn-fg: #18181b;
+    }
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.55 system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif; }
-  header { padding: 14px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 14px; }
-  header h1 { font-size: 17px; margin: 0; }
-  header .sub { color: var(--muted); font-size: 12px; }
-  main { max-width: 1080px; margin: 0 auto; padding: 18px 22px 60px; display: grid; gap: 16px; }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
-  section h2 { font-size: 14px; margin: 0 0 12px; color: var(--accent); letter-spacing: .04em; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-  .card .k { color: var(--muted); font-size: 12px; }
-  .card .v { font-size: 15px; margin-top: 2px; word-break: break-all; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .pill.ok { background: #14371f; color: var(--ok); }
-  .pill.err { background: #3d1d1d; color: var(--err); }
-  .pill.warn { background: #3a2d12; color: var(--warn); }
-  .pill.muted { background: #262c37; color: var(--muted); }
-  button { background: var(--panel2); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 13px; font-size: 13px; cursor: pointer; }
-  button:hover { border-color: var(--accent); }
-  button.primary { background: #1d3a66; border-color: #3564b0; }
-  button.danger:hover { border-color: var(--err); color: var(--err); }
-  button:disabled { opacity: .45; cursor: default; }
-  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  pre { background: #101318; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 12px/1.5 var(--mono); overflow-x: auto; white-space: pre-wrap; word-break: break-all; max-height: 420px; overflow-y: auto; margin: 8px 0 0; }
-  input[type=text], input[type=password], input[type=number], textarea, select {
-    background: #101318; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: 13px; width: 100%; font-family: inherit;
+  [hidden], .hidden { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 13.5px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
-  input[type=number] { width: 90px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    transition: background .12s, border-color .12s, opacity .12s;
+  }
+  button:hover:not(:disabled) { background: var(--subtle); border-color: var(--line-strong); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); font-weight: 500; }
+  button.primary:hover:not(:disabled) { opacity: .88; background: var(--btn-bg); }
+  button.link { border: 0; background: none; padding: 0; color: var(--link); font-size: 12px; }
+  button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
+  button.danger-link { color: var(--red); }
+
+  input[type=text], input[type=password], input[type=number], textarea, select {
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 8px;
+    width: 100%;
+  }
+  input[type=number] { width: 64px; }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--ink); }
   textarea { font-family: var(--mono); font-size: 12px; resize: vertical; }
-  label.f { display: grid; gap: 3px; margin-bottom: 9px; }
-  label.f .lb { color: var(--muted); font-size: 12px; }
-  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
-  .srcrow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .srcrow:last-child { border-bottom: none; }
-  .srcrow .name { width: 92px; font-weight: 600; }
-  .srcrow .grow { flex: 1; min-width: 220px; }
-  details { margin-top: 4px; }
-  summary { cursor: pointer; color: var(--muted); font-size: 12px; }
-  summary:hover { color: var(--fg); }
-  .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel2); border: 1px solid var(--accent); border-radius: 8px; padding: 9px 14px; font-size: 13px; max-width: 420px; display: none; z-index: 9; white-space: pre-wrap; }
-  .step { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); }
-  .step:last-child { border-bottom: none; }
-  .step .desc { flex: 1; }
-  .step .desc small { color: var(--muted); display: block; }
-  a { color: var(--accent); }
-  .mono { font-family: var(--mono); font-size: 12px; }
+
+  /* 顶栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 15;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1120px; margin: 0 auto; padding: 0 18px; height: 46px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+  .brand-state { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .tabs { display: flex; gap: 16px; height: 100%; }
+  .tab { border: 0; background: none; border-radius: 0; padding: 0 2px; height: 100%; color: var(--muted); font-size: 13.5px; position: relative; }
+  .tab:hover:not(:disabled) { background: none; color: var(--ink); }
+  .tab.active { color: var(--ink); font-weight: 600; }
+  .tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--green); }
+  .spacer { flex: 1; }
+  .top-links { display: flex; align-items: center; gap: 14px; font-size: 12.5px; }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: #a1a1aa; flex: none; }
+  .dot.ok { background: var(--green); }
+  .dot.err { background: var(--red); }
+  .dot.warn { background: var(--amber); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 14px 18px 56px; display: grid; gap: 14px; }
+
+  /* 顶部紧凑状态栏 */
+  .bar {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+    display: grid; gap: 8px;
+  }
+  .bar-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bar-title { font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .bar-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); align-items: center; }
+  .bar-meta b { color: var(--ink); font-weight: 500; }
+  .bar-actions { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  .setup-inline { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 260px; max-width: 460px; }
+
+  .steps { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+  .step-row { display: inline-flex; gap: 6px; align-items: center; }
+
+  /* 3 列自适应紧凑瀑布流圆角卡片网格 */
+  .grid-head {
+    display: flex; align-items: center; justify-content: space-between; padding: 0 2px;
+    font-size: 12px; color: var(--muted);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 0;
+    grid-auto-rows: 2px;
+    grid-auto-flow: row dense;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
+
+  .card-slot { padding-bottom: 12px; min-width: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color .15s, opacity .15s;
+  }
+  .card.off { opacity: .72; }
+  .card-slot.dragging .card { opacity: .38; }
+  .card-slot.drag-over .card { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+  .card-head { display: flex; align-items: center; gap: 7px; }
+  .grip {
+    cursor: grab; color: var(--muted); font-size: 13px; line-height: 1;
+    padding: 2px 3px; border-radius: 4px; user-select: none; letter-spacing: -1px;
+  }
+  .grip:hover { background: var(--subtle); color: var(--ink); }
+  .card-title { font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .card-badges { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; flex: 1; min-width: 0; }
+  .pill-mini {
+    font-size: 11px; color: var(--muted); background: var(--subtle); border: 1px solid var(--line);
+    padding: 0 5px; border-radius: 4px; line-height: 17px; white-space: nowrap;
+  }
+  .pill-mini.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, var(--line)); }
+  .pill-mini.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, var(--line)); }
+
+  /* 开关 34x18 */
+  .switch { position: relative; width: 34px; height: 18px; flex: none; cursor: pointer; display: inline-block; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider { position: absolute; inset: 0; background: #d4d4d8; border-radius: 999px; transition: .18s; }
+  @media (prefers-color-scheme: dark) { .slider { background: #3f3f46; } }
+  .slider::before {
+    content: ""; position: absolute; width: 14px; height: 14px; left: 2px; top: 2px;
+    background: #fff; border-radius: 50%; transition: .18s; box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+  }
+  .switch input:checked + .slider { background: var(--green); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+
+  /* 配置目标 Chips 展示 */
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; min-height: 22px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; color: var(--ink); background: var(--subtle);
+    border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; max-width: 100%;
+  }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px; }
+  .chip.muted { color: var(--muted); }
+  .chip-del {
+    border: 0; background: none; padding: 0 2px; font-size: 12px; color: var(--muted); line-height: 1;
+  }
+  .chip-del:hover:not(:disabled) { color: var(--red); background: none; }
+
+  .card-foot {
+    padding-top: 7px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted);
+  }
+  .card-status { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-status.err { color: var(--red); }
+  .card-acts { display: flex; gap: 10px; flex: none; }
+
+  /* 卡片内嵌配置编辑器 */
+  .cfg-pane {
+    border-top: 1px solid var(--line);
+    padding-top: 9px;
+    display: grid;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .cfg-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cfg-line label { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+  .cfg-checks { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .cfg-checks label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12px; }
+  .cfg-add { display: flex; gap: 6px; }
+  .cfg-add input { flex: 1; min-width: 0; }
+  .cfg-foot { display: flex; justify-content: flex-end; gap: 6px; padding-top: 2px; }
+
+  /* 高级页 */
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .adv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 720px) { .adv-grid { grid-template-columns: 1fr; } }
+  .form-row {
+    padding: 9px 14px; display: grid; grid-template-columns: 125px minmax(0, 1fr);
+    align-items: center; gap: 10px; border-bottom: 1px solid var(--line);
+  }
+  .form-row label { font-size: 12.5px; color: var(--muted); }
+  .box-foot {
+    padding: 10px 14px; background: var(--subtle); display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .row {
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .row:first-child { border-top: 0; }
+  .group-label { font-size: 12px; color: var(--muted); margin: 0 0 6px 2px; font-weight: 500; }
+
+  pre {
+    margin: 0; padding: 10px 12px; background: var(--subtle); border-top: 1px solid var(--line);
+    font: 12px/1.45 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto;
+  }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--surface); border-radius: 7px;
+    padding: 7px 14px; font-size: 12.5px; display: none; z-index: 30;
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>乐子收集器 · 管理面板</h1>
-  <span class="sub" id="hdr-sub">加载中…</span>
-  <span style="flex:1"></span>
-  <a href="#" id="open-feed" target="_blank" style="font-size:13px">打开信息流 ↗</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span>乐子收集器</span>
+      <span class="brand-state"><span class="dot" id="hdr-dot"></span><span id="hdr-state">检测中</span></span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="home">渠道看板</button>
+      <button class="tab" data-tab="adv">高级与日志</button>
+    </nav>
+    <span class="spacer"></span>
+    <div class="top-links">
+      <a id="open-feed" href="https://nasbridge.online/fun/" target="_blank">信息流 ↗</a>
+      <button id="btn-shutdown" class="link danger-link">退出</button>
+    </div>
+  </div>
 </header>
+
 <main>
-  <section id="sec-setup">
-    <h2>安装向导</h2>
-    <div id="setup-steps"></div>
-  </section>
-
-  <section>
-    <h2>状态看板</h2>
-    <div class="grid" id="dash"></div>
-    <h2 style="margin-top:16px">各来源最近运行</h2>
-    <table id="runs-table"><thead><tr><th>来源</th><th>上次运行</th><th>上次成功</th><th>错误</th></tr></thead><tbody></tbody></table>
-  </section>
-
-  <section>
-    <h2>运维操作</h2>
-    <div class="btnrow">
-      <select id="collect-source" style="width:auto">
-        <option value="">全部来源</option>
-        <option value="telegram">telegram</option>
-        <option value="bilibili">bilibili</option>
-        <option value="hotlist">hotlist</option>
-        <option value="tieba">tieba</option>
-        <option value="x">x</option>
-      </select>
-      <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="collect-dry"> 试运行(不推送)</label>
-      <button class="primary" id="btn-collect">立即采集</button>
-      <span style="width:14px"></span>
-      <button id="btn-peer-start">启动 peer</button>
-      <button id="btn-peer-restart">重启 peer</button>
-      <button class="danger" id="btn-peer-stop">停止 peer</button>
-      <span style="width:14px"></span>
-      <button id="btn-open-data">打开数据目录</button>
-    </div>
-    <div id="job-box" style="display:none">
-      <div style="margin-top:12px;font-size:13px"><b id="job-label"></b> <span id="job-status" class="pill muted"></span></div>
-      <pre id="job-out"></pre>
-    </div>
-  </section>
-
-  <section>
-    <h2>连通性检测</h2>
-    <div class="btnrow">
-      <button data-check="server">服务器 + token</button>
-      <button data-check="llm">LLM 网关</button>
-      <button data-check="proxy">代理出口</button>
-    </div>
-    <pre id="check-out" style="display:none"></pre>
-  </section>
-
-  <section>
-    <h2>Telegram 登录</h2>
-    <div class="btnrow">
-      <button id="btn-tg-desktop" class="primary">复用本机 Telegram Desktop 登录(推荐)</button>
-      <button id="btn-tg-phone">手机号 + 验证码登录</button>
-    </div>
-    <div class="hint">Desktop 方式不需要验证码也不用申请 api_id;手机上 Telegram → 设置 → 设备 里会多一个登录。<br>
-    交互过程在下方终端里进行:看到提示后,在输入框里键入回答回车。</div>
-    <div id="tg-box" style="display:none">
-      <pre id="tg-out" style="max-height:300px"></pre>
-      <div class="btnrow" style="margin-top:8px">
-        <input type="text" id="tg-input" placeholder="在这里输入回答,回车发送" style="max-width:420px">
-        <button id="btn-tg-send">发送</button>
+  <!-- ==================== TAB 1: 渠道看板 ==================== -->
+  <div id="tab-home" style="display:grid;gap:12px">
+    <section class="bar">
+      <div class="bar-row">
+        <div class="bar-title" id="bar-title">读取中…</div>
+        <div class="bar-meta" id="bar-meta"></div>
+        <div class="setup-inline hidden" id="setup-area">
+          <input type="text" id="setup-token" placeholder="访问密钥 INGEST_TOKEN">
+          <button class="primary" id="btn-one-click">一键启用</button>
+          <button class="link" id="btn-redetect">检测</button>
+        </div>
+        <div class="bar-actions" id="bar-actions"></div>
       </div>
-    </div>
-  </section>
+      <div id="setup-steps" class="steps hidden"></div>
+      <div id="job-box" class="hidden" style="border:1px solid var(--line);border-radius:7px;overflow:hidden">
+        <div style="padding:5px 10px;background:var(--subtle);font-size:12px;display:flex;justify-content:space-between">
+          <b id="job-label">正在运行</b>
+          <span id="job-status" style="color:var(--muted)">运行中</span>
+        </div>
+        <pre id="job-out" style="max-height:170px"></pre>
+      </div>
+    </section>
 
-  <section>
-    <h2>配置编辑</h2>
-    <div id="cfg-form"></div>
-    <div class="btnrow" style="margin-top:10px">
-      <button class="primary" id="btn-save">保存配置</button>
-      <span class="hint">敏感项显示为 <span class="mono">__set__xxxx…</span> 时表示「已设置,不改动」;要改就直接粘贴新值覆盖。</span>
+    <div class="grid-head">
+      <span>拖动卡片左上角「⋮⋮」可自由排序，点击「配置」可直接增删抓取值</span>
+      <span id="grid-count"></span>
     </div>
-    <details>
-      <summary>原始 JSON(高级)</summary>
-      <textarea id="cfg-raw" rows="14" style="margin-top:8px"></textarea>
-      <div class="btnrow" style="margin-top:6px"><button id="btn-save-raw">保存原始 JSON</button></div>
+
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <!-- ==================== TAB 2: 高级与日志 ==================== -->
+  <div id="tab-adv" class="hidden" style="display:grid;gap:14px">
+    <section>
+      <h2 class="group-label">连接与模型</h2>
+      <div class="box">
+        <div class="adv-grid" id="adv-fields"></div>
+        <div class="box-foot">
+          <button class="primary" id="btn-save-adv">保存修改</button>
+          <span class="spacer"></span>
+          <button class="link" data-check="server">测服务器</button>
+          <button class="link" data-check="llm">测大模型</button>
+          <button class="link" data-check="proxy">测代理</button>
+        </div>
+        <pre id="check-out" class="hidden"></pre>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="group-label">系统任务与调试</h2>
+      <div class="box">
+        <div class="row">
+          <div><b>手动运行采集</b> <span style="color:var(--muted);font-size:12px">（试运行只写本地 dry-run.json）</span></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="collect-source" style="width:auto">
+              <option value="">全部来源</option>
+              <option value="jandan">jandan</option><option value="bilibili">bilibili</option>
+              <option value="tieba">tieba</option><option value="hupu">hupu</option>
+              <option value="douban">douban</option><option value="hotlist">hotlist</option>
+              <option value="telegram">telegram</option><option value="lemmy">lemmy</option><option value="x">x</option>
+            </select>
+            <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px"><input type="checkbox" id="collect-dry" style="width:auto"> 试运行</label>
+            <button id="btn-adv-collect">运行</button>
+          </div>
+        </div>
+        <div id="adv-job-box" class="hidden"><pre id="adv-job-out" style="max-height:200px"></pre></div>
+        <div class="row">
+          <div><b>定时采集任务</b> <span id="task-col-desc" style="color:var(--muted);font-size:12px"></span></div>
+          <div style="display:flex;gap:8px"><button data-act="install-collector-task">安装 / 重装</button><button class="link danger-link" data-act="uninstall-collector-task">卸载</button></div>
+        </div>
+        <div class="row">
+          <div><b>P2P 大文件共享</b> <span id="task-peer-desc" style="color:var(--muted);font-size:12px"></span></div>
+          <div style="display:flex;gap:8px"><button data-act="install-peer-task">安装</button><button data-act="restart-peer-task">重启</button><button class="link danger-link" data-act="uninstall-peer-task">卸载</button></div>
+        </div>
+        <div class="row">
+          <div><b>本地缓存目录</b> <span id="data-dir-desc" style="color:var(--muted);font-size:12px"></span></div>
+          <button data-act="open-data-dir">打开目录</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 6px 2px">
+        <h2 class="group-label" style="margin:0">运行日志（最近 60 行）</h2>
+        <select id="log-kind" style="width:auto;padding:2px 8px;font-size:12px">
+          <option value="collector">collector.log</option>
+          <option value="peer">peer.log</option>
+        </select>
+      </div>
+      <div class="box"><pre id="log-tail" style="border-top:0;max-height:300px">…</pre></div>
+    </section>
+
+    <details style="padding:0 2px">
+      <summary style="cursor:pointer;font-size:12px;color:var(--muted)">编辑原始 JSON 配置</summary>
+      <div class="box" style="margin-top:8px">
+        <textarea id="cfg-raw" rows="13" style="border:0;border-radius:0"></textarea>
+        <div class="box-foot"><button id="btn-save-raw">保存 JSON</button></div>
+      </div>
     </details>
-  </section>
-
-  <section>
-    <h2>采集日志(最近 60 行)</h2>
-    <pre id="log-tail" class="mono">…</pre>
-  </section>
+  </div>
 </main>
 <div class="toast" id="toast"></div>
 
 <script type="module">
 const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const api = async (path, opts = {}) => {
   const res = await fetch(path, opts.body ? { ...opts, headers: { 'content-type': 'application/json' } } : opts);
-  return res.json();
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok && !data.error) data.error = `HTTP ${res.status}`;
+  return data;
 };
-const toast = (msg, ms = 3500) => {
+const toast = (msg, ms = 2600) => {
   const t = $('#toast');
   t.textContent = msg;
   t.style.display = 'block';
   clearTimeout(t._tm);
   t._tm = setTimeout(() => (t.style.display = 'none'), ms);
 };
-const fmtTime = (ms) => (ms ? new Date(ms).toLocaleString('zh-CN', { hour12: false }) : '—');
 const ago = (ms) => {
-  if (!ms) return '—';
+  if (!ms) return '尚未运行';
   const s = Math.max(0, (Date.now() - ms) / 1000);
   if (s < 90) return `${Math.round(s)} 秒前`;
   if (s < 5400) return `${Math.round(s / 60)} 分钟前`;
   if (s < 129600) return `${Math.round(s / 3600)} 小时前`;
   return `${Math.round(s / 86400)} 天前`;
 };
-const pill = (ok, yes = '正常', no = '异常') => `<span class="pill ${ok ? 'ok' : 'err'}">${ok ? yes : no}</span>`;
 
-// ---------- 状态 ----------
-async function refresh() {
-  const s = await api('/api/status');
-  $('#hdr-sub').textContent = `${s.platform.node} · ${s.config.serverUrl || '未配置服务器'}`;
-  if (s.config.serverUrl) $('#open-feed').href = s.config.serverUrl + '/';
+const ORDER_KEY = 'fc.sourceOrder';
+const DEFAULT_ORDER = ['jandan', 'bilibili', 'tieba', 'hupu', 'douban', 'hotlist', 'telegram', 'lemmy', 'x'];
+const META = {
+  jandan:   { title: '煎蛋网' },
+  bilibili: { title: 'B站' },
+  tieba:    { title: '百度贴吧' },
+  hupu:     { title: '虎扑步行街' },
+  douban:   { title: '豆瓣小组' },
+  hotlist:  { title: '全网热榜' },
+  telegram: { title: 'Telegram' },
+  lemmy:    { title: 'Lemmy 梗图' },
+  x:        { title: 'X (Twitter)' },
+};
+const JANDAN_BOARDS = { top4hr: '4小时热榜', pic: '无聊图', treehole: '树洞', suishoupai: '随手拍' };
+const HOTLIST_PROVS = { zhihu: '知乎', baidu: '百度', bilibili: 'B站', douyin: '抖音', toutiao: '头条', v2ex: 'V2EX', weibo: '微博' };
 
-  // 向导
-  const steps = [];
-  const step = (ok, title, desc, btn) =>
-    steps.push(`<div class="step">${pill(ok, '✓ 完成', '待处理')}<div class="desc"><b>${title}</b><small>${desc}</small></div>${btn || ''}</div>`);
-  step(s.depsReady, '依赖已安装', Object.entries(s.deps).map(([k, v]) => `${k}:${v ? '✓' : '✗'}`).join(' '),
-    s.depsReady ? '' : `<button data-act-job="npm-install">运行 npm install</button>`);
-  step(s.config.exists && !s.config.parseError, '配置文件就绪',
-    s.config.exists ? (s.config.parseError ? `解析失败: ${s.config.parseError}` : 'config/collector.json') : '还没创建,在下方「配置编辑」填好保存即可');
-  step(s.config.hasToken, 'ingest token 已填', '要和服务器 .env 里的 INGEST_TOKEN 一致;用「连通性检测」验证');
-  step(s.tasks.collector.installed, '采集计划任务', s.tasks.collector.installed ? `状态 ${s.tasks.collector.state} · 下次 ${s.tasks.collector.nextRun || '—'}` : '每 5 分钟自动采集',
-    s.tasks.collector.installed ? `<button class="danger" data-act="uninstall-collector-task">卸载</button>` : `<button data-act="install-collector-task">安装</button>`);
-  step(s.tasks.peer.installed, 'peer 计划任务', s.tasks.peer.installed ? `状态 ${s.tasks.peer.state}` : '大文件 P2P 分发守护进程,常驻',
-    s.tasks.peer.installed ? `<button class="danger" data-act="uninstall-peer-task">卸载</button>` : `<button data-act="install-peer-task">安装</button>`);
-  step(s.telegramSession, 'Telegram 已登录', s.telegramSession ? '.secrets/telegram.session 存在' : '在下方「Telegram 登录」完成');
-  $('#setup-steps').innerHTML = steps.join('');
+let statusData = null;
+let cfgData = null;
+let detectData = null;
+const openCards = new Set(); // 记住当前展开“配置”抽屉的卡片
+const drafts = {}; // 卡片内未保存的编辑草稿
 
-  // 看板
-  const c = s.collector || {};
-  const cards = [
-    ['本机媒体', `${s.media.files} 个文件 · ${(s.media.bytes / 1073741824).toFixed(2)} GB<br><span style="color:var(--muted)">大文件(走 P2P): ${s.media.bigFiles} 个</span>`],
-    ['已见帖子', `${c.seenCount ?? '—'} 条`],
-    ['采集任务', s.tasks.collector.installed ? `${s.tasks.collector.state} · 上次结果 ${s.tasks.collector.lastResult ?? '—'}` : '未安装'],
-    ['peer 任务', s.tasks.peer.installed ? `${s.tasks.peer.state}` : '未安装'],
-    ['Telegram', s.telegramSession ? '已登录' : '未登录'],
-  ];
-  $('#dash').innerHTML = cards.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-
-  // runs 表
-  const rows = (c.runs || []).map((r) => {
-    const errHtml = r.last_error ? `<span style="color:var(--err)">${escapeHtml(r.last_error).slice(0, 120)}</span>` : '<span style="color:var(--ok)">—</span>';
-    return `<tr><td><b>${r.source}</b></td><td>${ago(r.last_run_at)}<br><span class="hint">${fmtTime(r.last_run_at)}</span></td><td>${ago(r.last_ok_at)}</td><td>${errHtml}</td></tr>`;
-  });
-  $('#runs-table tbody').innerHTML = rows.join('') || '<tr><td colspan="4" style="color:var(--muted)">还没跑过采集</td></tr>';
-
-  $('#log-tail').textContent = s.logTail || '(无日志)';
-}
-const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-// ---------- 任务输出轮询 ----------
-let currentJob = null;
-async function pollJob(id, boxSel, outSel, inputRow) {
-  const box = $(boxSel);
-  box.style.display = 'block';
-  const poll = async () => {
-    const j = await api(`/api/jobs/${id}?offset=${poll.offset || 0}`);
-    poll.offset = j.offset;
-    $(outSel).textContent += j.out;
-    $(outSel).scrollTop = $(outSel).scrollHeight;
-    const st = $('#job-status');
-    if (st && boxSel === '#job-box') {
-      st.className = 'pill ' + (j.status === 'running' ? 'warn' : j.status === 'ok' ? 'ok' : 'err');
-      st.textContent = { running: '运行中', ok: '完成', failed: '失败' }[j.status] || j.status;
-    }
-    if (j.status === 'running') setTimeout(poll, 900);
-    else {
-      if (inputRow) inputRow.style.display = 'none';
-      refresh();
-    }
+// ---------- Tab ----------
+for (const btn of document.querySelectorAll('.tab')) {
+  btn.onclick = () => {
+    for (const b of document.querySelectorAll('.tab')) b.classList.toggle('active', b === btn);
+    $('#tab-home').classList.toggle('hidden', btn.dataset.tab !== 'home');
+    $('#tab-adv').classList.toggle('hidden', btn.dataset.tab !== 'adv');
   };
-  poll.offset = 0;
-  $(outSel).textContent = '';
-  poll();
 }
 
-// ---------- 事件绑定 ----------
-document.body.addEventListener('click', async (e) => {
-  const btn = e.target.closest('button');
-  if (!btn) return;
-  if (btn.dataset.act) {
-    btn.disabled = true;
-    const r = await api('/api/action', { method: 'POST', body: JSON.stringify({ name: btn.dataset.act }) });
-    toast((r.ok ? '✓ ' : '✗ ') + (r.output || r.error || '').slice(0, 300));
-    btn.disabled = false;
-    refresh();
+function getOrder() {
+  let saved = cfgData?.ui?.sourceOrder;
+  if (!Array.isArray(saved)) {
+    try { saved = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); } catch {}
   }
-  if (btn.dataset.actJob) {
-    const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: btn.dataset.actJob }) });
-    if (j.id) {
-      $('#job-label').textContent = j.label;
-      pollJob(j.id, '#job-box', '#job-out');
-    } else toast(j.error || '启动失败');
+  const base = Array.isArray(saved) ? saved.filter((id) => META[id]) : [];
+  for (const id of DEFAULT_ORDER) if (!base.includes(id)) base.push(id);
+  return base;
+}
+
+// ---------- 顶部紧凑状态栏 ----------
+function renderBar() {
+  const s = statusData;
+  const ready = s.config.exists && s.config.hasToken && (!s.platform.isWin || s.tasks.collector.installed);
+  $('#hdr-dot').className = 'dot ' + (ready ? 'ok' : 'warn');
+  $('#hdr-state').textContent = ready ? '运行中' : '待启用';
+  if (s.config.serverUrl) $('#open-feed').href = s.config.serverUrl.replace(/\/+$/, '') + '/';
+
+  const enabledCount = Object.values(cfgData?.sources || {}).filter((x) => x?.enabled).length;
+  const totalCount = Object.keys(META).length;
+  $('#grid-count').textContent = `已开启 ${enabledCount} / ${totalCount}`;
+
+  if (ready) {
+    $('#bar-title').innerHTML = '<span class="dot ok"></span>运行中';
+    const peerLabel = s.tasks.peer.state === 'Running' ? '在线' : (s.tasks.peer.installed ? '待机' : '未启用');
+    const meta = [
+      `<span>已处理 <b>${s.collector?.seenCount ?? 0}</b></span>`,
+      `<span>缓存 <b>${(s.media.bytes / 1048576).toFixed(0)} MB</b></span>`,
+      `<span>P2P <b>${peerLabel}</b></span>`,
+    ];
+    if (detectData) {
+      meta.push(`<span><span class="dot ${detectData.proxy.found ? 'ok' : ''}"></span> ${detectData.proxy.found ? detectData.proxy.http.replace(/^https?:\/\//, '') : '无代理'}</span>`);
+      meta.push(`<span><span class="dot ${detectData.llm.found ? 'ok' : 'err'}"></span> ${detectData.llm.found ? (detectData.llm.model || '大模型正常') : '大模型离线'}</span>`);
+    }
+    $('#bar-meta').innerHTML = meta.join('');
+    $('#setup-area').classList.add('hidden');
+    $('#bar-actions').innerHTML = `
+      <button class="primary" id="btn-quick-collect">全部采集</button>
+      <a href="${esc($('#open-feed').href)}" target="_blank"><button>信息流 ↗</button></a>
+    `;
+    $('#btn-quick-collect').onclick = () => startCollectJob({});
+  } else {
+    $('#bar-title').innerHTML = '<span class="dot warn"></span>待配置';
+    const env = [];
+    if (detectData) {
+      env.push(`<span><span class="dot ${detectData.proxy.found ? 'ok' : ''}"></span> ${detectData.proxy.found ? '代理 ' + detectData.proxy.http : '无代理'}</span>`);
+      env.push(`<span><span class="dot ${detectData.llm.found ? 'ok' : 'err'}"></span> ${detectData.llm.found ? '模型就绪' : '缺本地大模型'}</span>`);
+      if (detectData.hasTelegramDesktop) env.push('<span><span class="dot ok"></span> 有电脑版 TG</span>');
+    }
+    $('#bar-meta').innerHTML = env.join('');
+    $('#setup-area').classList.remove('hidden');
+    $('#setup-token').classList.toggle('hidden', s.config.hasToken);
+    $('#bar-actions').innerHTML = '';
+    $('#btn-redetect').onclick = async () => {
+      detectData = await api('/api/auto-detect', { method: 'POST' });
+      renderBar();
+      toast('环境已刷新');
+    };
   }
-  if (btn.dataset.check) {
-    const out = $('#check-out');
-    out.style.display = 'block';
-    out.textContent = '检测中…';
-    const r = await api('/api/check', { method: 'POST', body: JSON.stringify({ target: btn.dataset.check }) });
-    out.textContent = JSON.stringify(r, null, 2);
+}
+
+// ---------- 渠道卡片摘要 Chips ----------
+function targetChips(id, src) {
+  if (id === 'jandan') {
+    return (src.boards || []).map((b) => JANDAN_BOARDS[b] || b);
+  }
+  if (id === 'bilibili') {
+    const arr = (src.rankings || []).map((r) => `${r.name} (${r.rid})`);
+    if (src.popular) arr.push('综合热门');
+    return arr;
+  }
+  if (id === 'tieba') return (src.forums || []).map((f) => `${f}吧`);
+  if (id === 'hupu') return (src.topics || []).map((t) => t.name || `#${t.id}`);
+  if (id === 'douban') return (src.groups || []).map((g) => g.name || g.id);
+  if (id === 'hotlist') return (src.providers || []).map((p) => HOTLIST_PROVS[p] || p);
+  if (id === 'telegram') return (src.channels || []).map((c) => `@${c.username}`);
+  if (id === 'lemmy') return (src.communities || []).map((c) => `c/${typeof c === 'string' ? c : c.name}`);
+  if (id === 'x') {
+    const arr = [
+      ...(src.queries || []).map((q) => `搜:${q.name || q.query}`),
+      ...(src.users || []).map((u) => `@${u}`),
+    ];
+    return arr.length ? arr : ['未添加关键词或博主'];
+  }
+  return [];
+}
+
+function makeDraft(id) {
+  const src = cfgData?.sources?.[id] || {};
+  drafts[id] = structuredClone(src);
+  return drafts[id];
+}
+
+function renderCardDrawer(id) {
+  const d = drafts[id] || makeDraft(id);
+  const parts = [];
+
+  // 通用：间隔 + 代理
+  parts.push(`<div class="cfg-line">
+    <label>间隔 <input type="number" min="1" data-iv="${id}" value="${d.intervalMin ?? 5}"> 分钟</label>
+    <label style="cursor:pointer"><input type="checkbox" data-proxy="${id}" ${d.proxy ? 'checked' : ''} style="width:auto"> 走代理</label>
+    ${id === 'hotlist' ? `<label style="margin-left:auto">最低乐子分 <input type="number" min="0" max="10" data-minfunny="${id}" value="${d.minFunny ?? 5}"></label>` : ''}
+  </div>`);
+
+  // 专属目标编辑器
+  if (id === 'jandan') {
+    const cur = new Set(d.boards || []);
+    parts.push(`<div class="cfg-checks">${Object.entries(JANDAN_BOARDS).map(([k, lb]) =>
+      `<label><input type="checkbox" data-chk="${id}:boards:${k}" ${cur.has(k) ? 'checked' : ''} style="width:auto">${lb}</label>`
+    ).join('')}</div>`);
+  } else if (id === 'hotlist') {
+    const cur = new Set(d.providers || []);
+    parts.push(`<div class="cfg-checks">${Object.entries(HOTLIST_PROVS).map(([k, lb]) =>
+      `<label><input type="checkbox" data-chk="${id}:providers:${k}" ${cur.has(k) ? 'checked' : ''} style="width:auto">${lb}</label>`
+    ).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-cookie-inp="hotlist" placeholder="${d.weiboCookie ? '已配置微博 Cookie（粘贴新值覆盖）' : '可选：粘贴 weibo.com 整段 Cookie'}"><button data-save-cookie="hotlist">存 Cookie</button></div>`);
+  } else if (id === 'tieba') {
+    const list = d.forums || [];
+    parts.push(`<div class="chips">${list.map((f, i) => `<span class="chip"><span>${esc(f)}吧</span><button class="chip-del" data-del="${id}:forums:${i}">×</button></span>`).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="输入贴吧名（不带吧字）"><button data-add-btn="${id}">添加</button></div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-cookie-inp="tieba" placeholder="${d.bduss ? '已配置 BDUSS（粘贴新值覆盖）' : '可选：粘贴 Cookie 或 BDUSS'}"><button data-save-cookie="tieba">存 BDUSS</button></div>`);
+  } else if (id === 'bilibili') {
+    const list = d.rankings || [];
+    parts.push(`<div class="cfg-line"><label style="cursor:pointer"><input type="checkbox" data-bili-pop="${id}" ${d.popular ? 'checked' : ''} style="width:auto"> 抓取全站综合热门</label></div>`);
+    parts.push(`<div class="chips">${list.map((r, i) => `<span class="chip"><span>${esc(r.name)} (${r.rid})</span><button class="chip-del" data-del="${id}:rankings:${i}">×</button></span>`).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="分区ID 名称，如 1005 单机游戏"><button data-add-btn="${id}">添加</button></div>`);
+  } else if (id === 'hupu') {
+    const list = d.topics || [];
+    parts.push(`<div class="chips">${list.map((t, i) => `<span class="chip"><span>${esc(t.name)} (${t.id})</span><button class="chip-del" data-del="${id}:topics:${i}">×</button></span>`).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="分区ID 名称，如 1 湿乎乎"><button data-add-btn="${id}">添加</button></div>`);
+  } else if (id === 'douban') {
+    const list = d.groups || [];
+    parts.push(`<div class="chips">${list.map((g, i) => `<span class="chip"><span>${esc(g.name)} (${esc(g.id)})</span><button class="chip-del" data-del="${id}:groups:${i}">×</button></span>`).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="小组ID 名称，如 648102 可爱事物"><button data-add-btn="${id}">添加</button></div>`);
+  } else if (id === 'telegram') {
+    const list = d.channels || [];
+    const logged = !!statusData?.telegramSession;
+    const hasDesk = !!statusData?.hasTelegramDesktop;
+    parts.push(`<div class="chips">${list.map((c, i) => `<span class="chip"><span>@${esc(c.username)}</span><button class="chip-del" data-del="${id}:channels:${i}">×</button></span>`).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="输入 @频道用户名（可选加空格和别名）"><button data-add-btn="${id}">添加</button></div>`);
+    parts.push(`<div class="cfg-line">
+      <button class="${logged ? '' : 'primary'}" id="btn-tg-desktop">${hasDesk ? '复用电脑版 Telegram 登录' : '复用 Desktop 登录'}</button>
+      <button class="link" id="btn-tg-phone">手机号登录</button>
+    </div>`);
+    parts.push(`<div id="tg-box" class="hidden" style="display:grid;gap:6px">
+      <pre id="tg-out" style="max-height:150px;border:1px solid var(--line);border-radius:6px"></pre>
+      <div class="cfg-add"><input type="text" id="tg-input" placeholder="按提示输入后回车"><button id="btn-tg-send" class="primary">发送</button></div>
+    </div>`);
+  } else if (id === 'lemmy') {
+    const list = d.communities || [];
+    parts.push(`<div class="chips">${list.map((c, i) => `<span class="chip"><span>c/${esc(typeof c === 'string' ? c : c.name)}</span><button class="chip-del" data-del="${id}:communities:${i}">×</button></span>`).join('')}</div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="输入社区名，如 cats"><button data-add-btn="${id}">添加</button></div>`);
+  } else if (id === 'x') {
+    const qs = d.queries || [];
+    const us = d.users || [];
+    parts.push(`<div class="chips">
+      ${qs.map((q, i) => `<span class="chip"><span>搜:${esc(q.name || q.query)}</span><button class="chip-del" data-del="${id}:queries:${i}">×</button></span>`).join('')}
+      ${us.map((u, i) => `<span class="chip"><span>@${esc(u)}</span><button class="chip-del" data-del="${id}:users:${i}">×</button></span>`).join('')}
+    </div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-add-inp="${id}" placeholder="输入 @博主 或 搜索词"><button data-add-btn="${id}">添加</button></div>`);
+    parts.push(`<div class="cfg-add"><input type="text" data-cookie-inp="x" placeholder="${d.authToken && d.ct0 ? '已配置 Cookie（粘贴新值覆盖）' : '粘贴 x.com 整段 Cookie（自动提取）'}"><button data-save-cookie="x">存 Cookie</button></div>`);
+  }
+
+  parts.push(`<div class="cfg-foot">
+    <button data-close="${id}">收起</button>
+    <button class="primary" data-save-card="${id}">保存配置</button>
+  </div>`);
+  return parts.join('');
+}
+
+function renderCardHtml(id) {
+  const meta = META[id];
+  const src = cfgData?.sources?.[id] || {};
+  const on = !!src.enabled;
+  const run = (statusData?.collector?.runs || []).find((r) => r.source === id);
+  const isOpen = openCards.has(id);
+  const chips = targetChips(id, src);
+
+  const badges = [`<span class="pill-mini">${src.intervalMin ?? 5}m</span>`];
+  if (src.proxy) badges.push('<span class="pill-mini">代理</span>');
+  if (id === 'telegram') {
+    const ok = !!statusData?.telegramSession;
+    badges.push(`<span class="pill-mini ${ok ? 'ok' : 'warn'}">${ok ? '已登录' : '未登录'}</span>`);
+  } else if (id === 'x') {
+    const ok = !!(src.authToken && src.ct0);
+    badges.push(`<span class="pill-mini ${ok ? 'ok' : 'warn'}">${ok ? '已配 Cookie' : '缺 Cookie'}</span>`);
+  } else if (id === 'hotlist' && src.weiboCookie) {
+    badges.push('<span class="pill-mini ok">含微博</span>');
+  }
+
+  let statusHtml = `<span class="card-status"><span class="dot"></span>尚未运行</span>`;
+  if (run?.last_error) statusHtml = `<span class="card-status err" title="${esc(run.last_error)}"><span class="dot err"></span>${esc(run.last_error)}</span>`;
+  else if (run) statusHtml = `<span class="card-status"><span class="dot ok"></span>${ago(run.last_ok_at || run.last_run_at)}</span>`;
+
+  return `
+    <div class="card-slot" data-card="${id}" draggable="true">
+      <div class="card ${on ? '' : 'off'}">
+        <div class="card-head">
+          <span class="grip" title="拖动调整顺序">⋮⋮</span>
+          <span class="card-title">${meta.title}</span>
+          <div class="card-badges">${badges.join('')}</div>
+          <label class="switch" title="${on ? '点击关闭' : '点击开启'}">
+            <input type="checkbox" data-toggle="${id}" ${on ? 'checked' : ''}>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="chips">
+          ${chips.map((c) => `<span class="chip${c.startsWith('未添加') ? ' muted' : ''}"><span>${esc(c)}</span></span>`).join('')}
+        </div>
+        ${isOpen ? `<div class="cfg-pane" data-pane="${id}">${renderCardDrawer(id)}</div>` : ''}
+        <div class="card-foot">
+          ${statusHtml}
+          <div class="card-acts">
+            <button class="link" data-run="${id}">抓取</button>
+            ${isOpen ? '' : `<button class="link" data-cfg="${id}">配置</button>`}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+const ROW_UNIT = 2;
+const SLOT_GAP = 12;
+function layoutSlot(slot) {
+  const card = slot.querySelector('.card');
+  if (!card) return;
+  const h = card.getBoundingClientRect().height;
+  if (h > 0) slot.style.gridRowEnd = `span ${Math.max(1, Math.ceil((h + SLOT_GAP) / ROW_UNIT))}`;
+}
+const masonryObserver = new ResizeObserver((entries) => {
+  for (const e of entries) {
+    const slot = e.target.closest('.card-slot');
+    if (slot) layoutSlot(slot);
   }
 });
 
-$('#btn-collect').onclick = async () => {
-  const j = await api('/api/jobs', {
-    method: 'POST',
-    body: JSON.stringify({ kind: 'collect', source: $('#collect-source').value || undefined, dryRun: $('#collect-dry').checked }),
-  });
-  if (j.id) {
-    $('#job-label').textContent = j.label;
-    pollJob(j.id, '#job-box', '#job-out');
-  } else toast(j.error || '启动失败');
-};
-for (const [id, act] of [['#btn-peer-start', 'start-peer-task'], ['#btn-peer-restart', 'restart-peer-task'], ['#btn-peer-stop', 'stop-peer-task'], ['#btn-open-data', 'open-data-dir']]) {
-  $(id).onclick = async () => {
-    const r = await api('/api/action', { method: 'POST', body: JSON.stringify({ name: act }) });
-    toast((r.ok ? '✓ ' : '✗ ') + (r.output || r.error || 'done').slice(0, 300));
-    refresh();
-  };
+function renderCards() {
+  const order = getOrder();
+  $('#cards').innerHTML = order.map(renderCardHtml).join('');
+  bindCards();
 }
 
-// ---------- Telegram 登录 ----------
+// 刷新单个卡片（不影响其他卡片状态）
+function rerenderSingleCard(id) {
+  const el = $(`[data-card="${id}"]`);
+  if (!el) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = renderCardHtml(id);
+  const next = tmp.firstElementChild;
+  el.replaceWith(next);
+  bindCards();
+  layoutSlot(next);
+}
+
+// ---------- 拖拽排序 & 卡片事件 ----------
+let dragId = null;
 let tgJob = null;
-const startTg = async (desktop) => {
-  const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: 'tg-login', desktop }) });
-  if (!j.id) return toast(j.error || '启动失败');
-  tgJob = j.id;
-  $('#tg-box').style.display = 'block';
-  pollJob(j.id, '#tg-box', '#tg-out', $('#tg-input').parentElement);
-};
-$('#btn-tg-desktop').onclick = () => startTg(true);
-$('#btn-tg-phone').onclick = () => startTg(false);
-const sendTg = async () => {
-  if (!tgJob) return;
-  const inp = $('#tg-input');
-  await api(`/api/jobs/${tgJob}/input`, { method: 'POST', body: JSON.stringify({ text: inp.value }) });
-  inp.value = '';
-};
-$('#btn-tg-send').onclick = sendTg;
-$('#tg-input').addEventListener('keydown', (e) => e.key === 'Enter' && sendTg());
 
-// ---------- 配置编辑 ----------
-const SOURCE_LABELS = { telegram: 'Telegram', bilibili: 'B站', hotlist: '热榜', tieba: '贴吧', x: 'X(Twitter)' };
-let cfgObj = null;
+function bindCards() {
+  const container = $('#cards');
+  masonryObserver.disconnect();
+  for (const slot of container.querySelectorAll('.card-slot')) {
+    const card = slot.querySelector('.card');
+    if (card) masonryObserver.observe(card);
+    layoutSlot(slot);
+    slot.ondragstart = (e) => {
+      if (e.target.closest('input, button, select, textarea, .cfg-pane')) return e.preventDefault();
+      dragId = slot.dataset.card;
+      slot.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    };
+    slot.ondragend = () => {
+      slot.classList.remove('dragging');
+      for (const s of container.querySelectorAll('.card-slot')) s.classList.remove('drag-over');
+      dragId = null;
+    };
+    slot.ondragover = (e) => {
+      if (!dragId || dragId === slot.dataset.card) return;
+      e.preventDefault();
+      slot.classList.add('drag-over');
+    };
+    slot.ondragleave = () => slot.classList.remove('drag-over');
+    slot.ondrop = async (e) => {
+      e.preventDefault();
+      slot.classList.remove('drag-over');
+      const targetId = slot.dataset.card;
+      if (!dragId || dragId === targetId) return;
+      const order = getOrder();
+      const from = order.indexOf(dragId);
+      const to = order.indexOf(targetId);
+      if (from < 0 || to < 0) return;
+      order.splice(to, 0, order.splice(from, 1)[0]);
+      localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      (cfgData.ui ??= {}).sourceOrder = order;
+      renderCards();
+      await api('/api/order', { method: 'PUT', body: JSON.stringify({ order }) });
+      toast('排序已保存');
+    };
+  }
 
-function field(label, path, type = 'text', hint = '') {
-  return { label, path, type, hint };
+  for (const el of container.querySelectorAll('input[data-toggle]')) {
+    el.onchange = async () => {
+      const id = el.dataset.toggle;
+      const enabled = el.checked;
+      const r = await api('/api/source', { method: 'PATCH', body: JSON.stringify({ source: id, enabled }) });
+      if (r.ok) {
+        cfgData.sources[id].enabled = enabled;
+        if (drafts[id]) drafts[id].enabled = enabled;
+        rerenderSingleCard(id);
+        renderBar();
+        toast(`${enabled ? '已开启' : '已关闭'} ${META[id].title}`);
+      } else {
+        el.checked = !enabled;
+        toast(r.error || '保存失败');
+      }
+    };
+  }
+
+  for (const btn of container.querySelectorAll('[data-cfg]')) {
+    btn.onclick = () => {
+      const id = btn.dataset.cfg;
+      if (openCards.has(id)) {
+        openCards.delete(id);
+        delete drafts[id];
+      } else {
+        openCards.add(id);
+        makeDraft(id);
+      }
+      rerenderSingleCard(id);
+    };
+  }
+
+  for (const btn of container.querySelectorAll('[data-close]')) {
+    btn.onclick = () => {
+      const id = btn.dataset.close;
+      openCards.delete(id);
+      delete drafts[id];
+      rerenderSingleCard(id);
+    };
+  }
+
+  for (const btn of container.querySelectorAll('[data-run]')) {
+    btn.onclick = () => startCollectJob({ source: btn.dataset.run });
+  }
+
+  // 草稿输入同步
+  for (const el of container.querySelectorAll('[data-iv]')) {
+    el.onchange = () => { drafts[el.dataset.iv].intervalMin = Math.max(1, Number(el.value) || 5); };
+  }
+  for (const el of container.querySelectorAll('[data-proxy]')) {
+    el.onchange = () => { drafts[el.dataset.proxy].proxy = el.checked; };
+  }
+  for (const el of container.querySelectorAll('[data-minfunny]')) {
+    el.onchange = () => { drafts[el.dataset.minfunny].minFunny = Math.min(10, Math.max(0, Number(el.value) || 0)); };
+  }
+  for (const el of container.querySelectorAll('[data-bili-pop]')) {
+    el.onchange = () => { drafts[el.dataset.biliPop].popular = el.checked; };
+  }
+  for (const el of container.querySelectorAll('[data-chk]')) {
+    el.onchange = () => {
+      const [id, field, key] = el.dataset.chk.split(':');
+      const arr = [...(drafts[id][field] || [])];
+      if (el.checked && !arr.includes(key)) arr.push(key);
+      else if (!el.checked) {
+        const idx = arr.indexOf(key);
+        if (idx >= 0) arr.splice(idx, 1);
+      }
+      drafts[id][field] = arr;
+    };
+  }
+  for (const btn of container.querySelectorAll('[data-del]')) {
+    btn.onclick = () => {
+      const [id, field, idxStr] = btn.dataset.del.split(':');
+      drafts[id][field]?.splice(Number(idxStr), 1);
+      rerenderSingleCard(id);
+    };
+  }
+  for (const btn of container.querySelectorAll('[data-add-btn]')) {
+    const id = btn.dataset.addBtn;
+    const inp = container.querySelector(`[data-add-inp="${id}"]`);
+    const doAdd = () => {
+      const val = inp.value.trim();
+      if (!val) return;
+      const d = drafts[id];
+      if (id === 'tieba') {
+        const kw = val.replace(/吧$/, '');
+        if (kw && !(d.forums || []).includes(kw)) (d.forums ??= []).push(kw);
+      } else if (id === 'telegram') {
+        const [u, ...rest] = val.replace(/^@/, '').split(/\s+/);
+        if (u) (d.channels ??= []).push({ username: u, name: rest.join(' ') || u });
+      } else if (id === 'bilibili') {
+        const [rid, ...rest] = val.split(/\s+/);
+        if (Number(rid) > 0) (d.rankings ??= []).push({ rid: Number(rid), name: rest.join(' ') || `分区${rid}` });
+        else return toast('格式：分区ID 名称，如 1005 单机游戏');
+      } else if (id === 'hupu') {
+        const [tid, ...rest] = val.split(/\s+/);
+        if (Number(tid) > 0) (d.topics ??= []).push({ id: Number(tid), name: rest.join(' ') || `版块${tid}` });
+        else return toast('格式：版块ID 名称，如 1 湿乎乎');
+      } else if (id === 'douban') {
+        const [gid, ...rest] = val.split(/\s+/);
+        if (gid) (d.groups ??= []).push({ id: gid, name: rest.join(' ') || gid });
+      } else if (id === 'lemmy') {
+        const c = val.replace(/^c\//i, '');
+        if (c) (d.communities ??= []).push({ name: c, label: c });
+      } else if (id === 'x') {
+        if (val.startsWith('@')) (d.users ??= []).push(val.slice(1));
+        else (d.queries ??= []).push({ query: val, name: val.slice(0, 12) });
+      }
+      rerenderSingleCard(id);
+    };
+    btn.onclick = doAdd;
+    inp.onkeydown = (e) => e.key === 'Enter' && doAdd();
+  }
+
+  for (const btn of container.querySelectorAll('[data-save-cookie]')) {
+    btn.onclick = async () => {
+      const source = btn.dataset.saveCookie;
+      const cookie = container.querySelector(`[data-cookie-inp="${source}"]`)?.value?.trim();
+      if (!cookie) return toast('请先粘贴 Cookie');
+      const payload = source === 'x' ? { source, cookie, enabled: true } : { source, cookie };
+      const r = await api('/api/source', { method: 'PATCH', body: JSON.stringify(payload) });
+      if (r.ok) {
+        cfgData.sources[source] = r.sourceConfig;
+        drafts[source] = structuredClone(r.sourceConfig);
+        rerenderSingleCard(source);
+        renderBar();
+        toast('Cookie 已保存');
+      } else toast(r.error || '提取失败');
+    };
+  }
+
+  for (const btn of container.querySelectorAll('[data-save-card]')) {
+    btn.onclick = async () => {
+      const id = btn.dataset.saveCard;
+      const d = drafts[id];
+      const r = await api('/api/source', {
+        method: 'PATCH',
+        body: JSON.stringify({ source: id, intervalMin: d.intervalMin, proxy: d.proxy, patch: d }),
+      });
+      if (r.ok) {
+        cfgData.sources[id] = r.sourceConfig;
+        openCards.delete(id);
+        delete drafts[id];
+        rerenderSingleCard(id);
+        renderAdv();
+        toast(`已保存 ${META[id].title}`);
+      } else toast(r.error || '保存失败');
+    };
+  }
+
+  const startTg = async (desktop) => {
+    const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: 'tg-login', desktop }) });
+    if (!j.id) return toast(j.error || '启动失败');
+    tgJob = j.id;
+    const row = $('#tg-input').parentElement;
+    row.classList.remove('hidden');
+    pollJob(j.id, '#tg-box', '#tg-out', null, row);
+  };
+  if ($('#btn-tg-desktop')) $('#btn-tg-desktop').onclick = () => startTg(true);
+  if ($('#btn-tg-phone')) $('#btn-tg-phone').onclick = () => startTg(false);
+  if ($('#btn-tg-send')) {
+    const send = async () => {
+      if (!tgJob) return;
+      const inp = $('#tg-input');
+      await api(`/api/jobs/${tgJob}/input`, { method: 'POST', body: JSON.stringify({ text: inp.value }) });
+      inp.value = '';
+    };
+    $('#btn-tg-send').onclick = send;
+    $('#tg-input').onkeydown = (e) => e.key === 'Enter' && send();
+  }
 }
-const FIELDS = [
-  field('服务器地址', 'server.url'),
-  field('ingest token(敏感)', 'server.ingestToken'),
-  field('LLM baseUrl', 'llm.baseUrl'),
-  field('LLM apiKey(敏感)', 'llm.apiKey'),
-  field('LLM 模型', 'llm.model'),
-  field('HTTP 代理', 'proxy.http'),
-  field('大文件阈值 KB(超过走 P2P)', 'mediaPeer.remoteMediaKB', 'number'),
+
+// ---------- 高级页 ----------
+const ADV_FIELDS = [
+  ['服务器地址', 'server.url'],
+  ['访问密钥 ingestToken', 'server.ingestToken'],
+  ['大模型地址', 'llm.baseUrl'],
+  ['大模型名称', 'llm.model'],
+  ['大模型 apiKey', 'llm.apiKey'],
+  ['HTTP 代理', 'proxy.http'],
+  ['SOCKS 代理', 'proxy.socks'],
+  ['P2P 文件阈值 (KB)', 'mediaPeer.remoteMediaKB', 'number'],
 ];
-const SOURCE_SECRET_FIELDS = {
-  telegram: [field('apiHash(敏感,Desktop 登录可不填)', 'apiHash'), field('apiId', 'apiId', 'number')],
-  hotlist: [field('微博 Cookie(敏感,不填则跳过微博)', 'weiboCookie')],
-  tieba: [field('BDUSS(敏感,不填用公开接口)', 'bduss')],
-  x: [field('auth_token(敏感)', 'authToken'), field('ct0(敏感)', 'ct0')],
-  bilibili: [],
-};
-const getPath = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
-const setPath = (obj, path, v) => {
-  const keys = path.split('.');
-  let o = obj;
-  for (const k of keys.slice(0, -1)) o = o[k] ??= {};
-  o[keys.at(-1)] = v;
+const getPath = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+const setPath = (o, p, v) => {
+  const ks = p.split('.');
+  let a = o;
+  for (const k of ks.slice(0, -1)) a = a[k] ??= {};
+  a[ks.at(-1)] = v;
 };
 
-async function loadConfig() {
-  const r = await api('/api/config');
-  cfgObj = r.config;
-  $('#cfg-raw').value = JSON.stringify(cfgObj, null, 2);
-  renderForm();
-}
-function renderForm() {
-  const parts = [];
-  parts.push('<div class="grid">');
-  for (const f of FIELDS) {
-    const v = getPath(cfgObj, f.path) ?? '';
-    parts.push(`<label class="f"><span class="lb">${f.label}</span><input type="${f.type}" data-path="${f.path}" value="${escapeHtml(v)}"></label>`);
+function renderAdv() {
+  if (!cfgData) return;
+  $('#adv-fields').innerHTML = ADV_FIELDS.map(([lb, path, type = 'text']) =>
+    `<div class="form-row"><label>${lb}</label><input type="${type}" data-path="${path}" value="${esc(getPath(cfgData, path) ?? '')}"></div>`
+  ).join('');
+  $('#cfg-raw').value = JSON.stringify(cfgData, null, 2);
+  if (statusData) {
+    const tc = statusData.tasks.collector;
+    const tp = statusData.tasks.peer;
+    $('#task-col-desc').textContent = tc.installed ? `${tc.state}${tc.nextRun ? ' · 下次 ' + tc.nextRun : ''}` : '未安装';
+    $('#task-peer-desc').textContent = tp.installed ? `${tp.state}` : '未安装';
+    $('#data-dir-desc').textContent = `${statusData.media.files} 个文件 · ${(statusData.media.bytes / 1048576).toFixed(0)} MB`;
   }
-  parts.push('</div><h2 style="margin-top:6px">来源开关</h2>');
-  for (const [key, label] of Object.entries(SOURCE_LABELS)) {
-    const src = cfgObj.sources?.[key];
-    if (!src) continue;
-    const secretInputs = (SOURCE_SECRET_FIELDS[key] || [])
-      .map((f) => `<label class="f grow"><span class="lb">${f.label}</span><input type="${f.type}" data-path="sources.${key}.${f.path}" value="${escapeHtml(getPath(src, f.path) ?? '')}"></label>`)
-      .join('');
-    parts.push(`<div class="srcrow">
-      <span class="name">${label}</span>
-      <label style="font-size:13px"><input type="checkbox" data-path="sources.${key}.enabled" ${src.enabled ? 'checked' : ''}> 启用</label>
-      <label style="font-size:13px;color:var(--muted)">间隔 <input type="number" data-path="sources.${key}.intervalMin" value="${src.intervalMin ?? 5}" style="width:64px"> 分钟</label>
-      <label style="font-size:13px;color:var(--muted)"><input type="checkbox" data-path="sources.${key}.proxy" ${src.proxy ? 'checked' : ''}> 走代理</label>
-      ${secretInputs}
-    </div>`);
-  }
-  $('#cfg-form').innerHTML = parts.join('');
 }
-function collectForm() {
-  const cfg = structuredClone(cfgObj);
-  for (const el of $('#cfg-form').querySelectorAll('input[data-path]')) {
-    const path = el.dataset.path;
-    let v;
-    if (el.type === 'checkbox') v = el.checked;
-    else if (el.type === 'number') v = Number(el.value) || 0;
-    else v = el.value;
-    setPath(cfg, path, v);
-  }
-  return cfg;
+
+let latestLogs = { collector: '', peer: '' };
+function renderLogTail() {
+  $('#log-tail').textContent = latestLogs[$('#log-kind').value] || '(暂无日志)';
 }
-$('#btn-save').onclick = async () => {
-  const cfg = collectForm();
+
+// ---------- 任务轮询 ----------
+async function pollJob(id, boxSel, outSel, statusSel, inputRow) {
+  $(boxSel).classList.remove('hidden');
+  $(outSel).textContent = '';
+  let offset = 0;
+  const tick = async () => {
+    const j = await api(`/api/jobs/${id}?offset=${offset}`);
+    offset = j.offset ?? offset;
+    if (j.out) {
+      $(outSel).textContent += j.out;
+      $(outSel).scrollTop = $(outSel).scrollHeight;
+    }
+    if (statusSel) $(statusSel).textContent = { running: '运行中', ok: '完成', failed: '失败' }[j.status] || j.status;
+    if (j.status === 'running') setTimeout(tick, 900);
+    else {
+      if (inputRow) inputRow.classList.add('hidden');
+      refreshStatusOnly();
+    }
+  };
+  tick();
+}
+
+async function startCollectJob({ source, dryRun, adv = false }) {
+  const j = await api('/api/jobs', { method: 'POST', body: JSON.stringify({ kind: 'collect', source, dryRun }) });
+  if (!j.id) return toast(j.error || '启动采集失败');
+  if (adv) pollJob(j.id, '#adv-job-box', '#adv-job-out');
+  else {
+    $('#job-label').textContent = j.label;
+    pollJob(j.id, '#job-box', '#job-out', '#job-status');
+  }
+}
+
+$('#btn-one-click').onclick = async () => {
+  const btn = $('#btn-one-click');
+  btn.disabled = true;
+  btn.textContent = '配置中…';
+  try {
+    const token = $('#setup-token').value.trim();
+    const r = await api('/api/one-click-setup', {
+      method: 'POST',
+      body: JSON.stringify({ ingestToken: token || undefined, autoCollect: true }),
+    });
+    if (r.detect) detectData = r.detect;
+    if (r.steps?.length) {
+      const box = $('#setup-steps');
+      box.classList.remove('hidden');
+      box.innerHTML = r.steps.map((s) => `<span class="step-row"><span class="dot ${s.ok ? 'ok' : 'err'}"></span><b>${esc(s.name)}</b> <span style="color:var(--muted)">${esc(s.detail)}</span></span>`).join('');
+    }
+    if (r.error) return toast(r.error, 4000);
+    toast('配置完成');
+    if (r.jobId) {
+      $('#job-label').textContent = '首次采集';
+      pollJob(r.jobId, '#job-box', '#job-out', '#job-status');
+    }
+    await loadAll(false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '一键启用';
+  }
+};
+
+$('#btn-save-adv').onclick = async () => {
+  const cfg = structuredClone(cfgData);
+  for (const el of $('#adv-fields').querySelectorAll('input[data-path]')) {
+    setPath(cfg, el.dataset.path, el.type === 'number' ? (Number(el.value) || 0) : el.value);
+  }
   const r = await api('/api/config', { method: 'PUT', body: JSON.stringify(cfg) });
   if (r.ok) {
-    toast('✓ 配置已保存');
-    loadConfig();
-    refresh();
-  } else toast('✗ ' + (r.error || '保存失败'));
+    toast('已保存');
+    await loadAll(false);
+  } else toast(r.error || '保存失败');
 };
+
 $('#btn-save-raw').onclick = async () => {
   try {
     const cfg = JSON.parse($('#cfg-raw').value);
     const r = await api('/api/config', { method: 'PUT', body: JSON.stringify(cfg) });
     if (r.ok) {
-      toast('✓ 配置已保存');
-      loadConfig();
-      refresh();
-    } else toast('✗ ' + (r.error || '保存失败'));
+      toast('已保存');
+      await loadAll(false);
+    } else toast(r.error || '保存失败');
   } catch (err) {
-    toast('✗ JSON 语法错误: ' + err.message);
+    toast('JSON 语法错误: ' + err.message);
   }
 };
 
-refresh();
-loadConfig();
-setInterval(refresh, 15000);
+$('#btn-adv-collect').onclick = () => startCollectJob({ source: $('#collect-source').value || undefined, dryRun: $('#collect-dry').checked, adv: true });
+$('#log-kind').onchange = renderLogTail;
+
+document.body.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.check) {
+    const out = $('#check-out');
+    out.classList.remove('hidden');
+    out.textContent = '检测中…';
+    out.textContent = JSON.stringify(await api('/api/check', { method: 'POST', body: JSON.stringify({ target: btn.dataset.check }) }), null, 2);
+  }
+  if (btn.dataset.act) {
+    btn.disabled = true;
+    const r = await api('/api/action', { method: 'POST', body: JSON.stringify({ name: btn.dataset.act }) });
+    toast((r.ok ? '' : '失败: ') + (r.output || r.error || '完成').slice(0, 220));
+    btn.disabled = false;
+    refreshStatusOnly();
+  }
+});
+
+$('#btn-shutdown').onclick = async () => {
+  if (!confirm('确认退出管理面板？可随时双击「启动管理面板.bat」重新打开。')) return;
+  await api('/api/shutdown', { method: 'POST' }).catch(() => {});
+  $('#hdr-dot').className = 'dot';
+  $('#hdr-state').textContent = '已退出';
+  toast('已退出');
+};
+
+// 15s 轮询只更新顶部状态栏、卡片底部状态文字和日志，绝不打断展开的抽屉或拖拽
+async function refreshStatusOnly() {
+  statusData = await api('/api/status');
+  latestLogs = { collector: statusData.logTail || '', peer: statusData.peerLogTail || '' };
+  if (!$('#setup-area')?.contains(document.activeElement)) renderBar();
+  renderLogTail();
+  for (const id of Object.keys(META)) {
+    const card = $(`[data-card="${id}"]`);
+    const st = card?.querySelector('.card-status');
+    if (!st) continue;
+    const run = (statusData?.collector?.runs || []).find((r) => r.source === id);
+    if (run?.last_error) {
+      st.className = 'card-status err';
+      st.title = run.last_error;
+      st.innerHTML = `<span class="dot err"></span>${esc(run.last_error)}`;
+    } else if (run) {
+      st.className = 'card-status';
+      st.title = '';
+      st.innerHTML = `<span class="dot ok"></span>${ago(run.last_ok_at || run.last_run_at)}`;
+    }
+  }
+}
+
+async function loadAll(withDetect = true) {
+  const [s, c] = await Promise.all([api('/api/status'), api('/api/config')]);
+  statusData = s;
+  cfgData = c.config;
+  latestLogs = { collector: s.logTail || '', peer: s.peerLogTail || '' };
+  renderBar();
+  renderCards();
+  renderAdv();
+  renderLogTail();
+  if (withDetect && !detectData) {
+    api('/api/auto-detect', { method: 'POST' }).then((d) => {
+      detectData = d;
+      renderBar();
+    }).catch(() => {});
+  }
+}
+
+loadAll(true);
+setInterval(refreshStatusOnly, 15000);
 </script>
 </body>
 </html>

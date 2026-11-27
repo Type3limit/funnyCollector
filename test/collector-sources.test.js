@@ -116,3 +116,33 @@ test('热榜 collect：没 Cookie 跳过微博；全部需要登录才抛 NeedsL
   ctx.config = { providers: ['weibo'], weiboCookie: '' };
   await assert.rejects(hotlist.collect(/** @type {any} */ (ctx)), NeedsLoginError);
 });
+
+test('B站 / 抖音 / 头条热榜解析', () => {
+  const bili = hotlist.parseBilibili({
+    list: [
+      { keyword: '广告词条', show_name: '广告词条', pos: 1, stat_datas: { is_commercial: '1' } },
+      { keyword: '黎曼猜想', show_name: '黎曼猜想的证明压缩到了322页', pos: 2, stat_datas: { is_commercial: '0' } },
+    ],
+  });
+  assert.deepEqual(bili, [
+    { title: '黎曼猜想的证明压缩到了322页', url: 'https://search.bilibili.com/all?keyword=%E9%BB%8E%E6%9B%BC%E7%8C%9C%E6%83%B3', rank: 2 },
+  ]);
+
+  const douyin = hotlist.parseDouyin({
+    word_list: [{ word: '抽象猫猫上线' }, { word: '' }],
+  });
+  assert.deepEqual(douyin, [
+    { title: '抽象猫猫上线', url: 'https://www.douyin.com/search/%E6%8A%BD%E8%B1%A1%E7%8C%AB%E7%8C%AB%E4%B8%8A%E7%BA%BF', rank: 1 },
+  ]);
+
+  const toutiao = hotlist.parseToutiao({
+    data: [
+      { Title: '离谱大事件', ClusterId: 7712319974953681000, ClusterIdStr: '7712319974953680950' },
+      { Title: '兜底链接', Url: 'https://www.toutiao.com/trending/123/' },
+    ],
+  });
+  assert.deepEqual(toutiao, [
+    { title: '离谱大事件', url: 'https://www.toutiao.com/trending/7712319974953680950/', rank: 1 },
+    { title: '兜底链接', url: 'https://www.toutiao.com/trending/123/', rank: 2 },
+  ]);
+});

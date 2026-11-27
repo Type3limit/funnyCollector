@@ -7,7 +7,7 @@ const CACHE_NAME = 'fc-media-v1';
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (!/^\/[^/]*media\/[0-9a-f]{40}\.\w+$/.test(url.pathname)) return;
+  if (!/\/media\/[0-9a-f]{40}\.\w+$/.test(url.pathname)) return;
   if (event.request.method !== 'GET') return;
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
