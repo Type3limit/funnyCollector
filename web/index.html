@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" class="mode-home">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,7 +13,7 @@
   <link rel="modulepreload" href="app.js">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="mode-home">
+<body>
   <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
@@ -73,43 +73,22 @@
       <div class="setting-foot"><span id="stats-line">加载统计中…</span></div>
     </div>
 
-    <section id="home-view" class="home-view" aria-label="首页速刷">
-      <div id="swipe-stage" class="swipe-stage" tabindex="0"></div>
-      <div class="swipe-nav" id="swipe-nav" aria-label="切换段子">
-        <button type="button" class="swipe-nav-btn" id="btn-prev-slide" title="上一条 (↑ / K)" aria-label="上一条">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="18 15 12 9 6 15"/>
-          </svg>
-        </button>
-        <span class="swipe-counter" id="swipe-counter">0 / 0</span>
-        <button type="button" class="swipe-nav-btn" id="btn-next-slide" title="下一条 (↓ / J)" aria-label="下一条">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </button>
+    <section id="list-view" class="list-view">
+      <div id="home-bar" class="home-bar">
+        <span>未读推荐 · 看过自动归档不再重复</span>
+        <button type="button" id="btn-next-batch" class="home-bar-btn">换一批</button>
       </div>
-    </section>
-
-    <section id="list-view" class="list-view" hidden>
       <main id="feed" class="feed" aria-live="polite"></main>
       <div id="feed-status" class="feed-status"></div>
       <div id="sentinel" class="sentinel"></div>
     </section>
   </div>
 
-  <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <div id="sheet-backdrop" class="sheet-backdrop"></div>
-    <div class="sheet-panel">
-      <div class="sheet-head">
-        <span class="sheet-title" id="sheet-title">详情与热评</span>
-        <button type="button" class="sheet-close" id="sheet-close" aria-label="关闭">✕</button>
-      </div>
-      <div id="sheet-body" class="sheet-body"></div>
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="媒体查看器">
+    <div id="lb-stage" class="lb-stage">
+      <img id="lb-img" alt="" hidden>
+      <video id="lb-video" controls playsinline hidden></video>
     </div>
-  </div>
-
-  <div id="lightbox" class="lightbox" hidden>
-    <img id="lb-img" alt="">
     <button type="button" class="lb-btn lb-close" id="lb-close" aria-label="关闭">✕</button>
     <button type="button" class="lb-btn lb-prev" id="lb-prev" aria-label="上一张">‹</button>
     <button type="button" class="lb-btn lb-next" id="lb-next" aria-label="下一张">›</button>
