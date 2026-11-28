@@ -14,54 +14,152 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="6" fill="#07c160"/>
-            <path d="M8 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M13.6 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M8.2 14.3c1 1.6 2.3 2.3 3.8 2.3s2.8-.7 3.8-2.3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
-          </svg>
-          <span class="brand-text">乐子收集器</span>
-        </div>
-
-        <nav class="tabs" role="tablist" aria-label="浏览模式">
-          <button type="button" role="tab" data-tab="home" class="tab active" aria-selected="true">首页</button>
-          <button type="button" role="tab" data-tab="best" class="tab" aria-selected="false">精选</button>
-          <button type="button" role="tab" data-tab="latest" class="tab" aria-selected="false">最新</button>
-          <button type="button" role="tab" data-tab="fav" class="tab" aria-selected="false">收藏</button>
-        </nav>
-
-        <div class="top-actions">
-          <button type="button" class="icon-btn" id="btn-refresh" title="刷新" aria-label="刷新">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-              <polyline points="21 3 21 9 15 9"/>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="btn-boss" title="老板键 (Esc)" aria-label="老板键">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2"/>
-              <line x1="3" y1="10" x2="21" y2="10"/>
-              <line x1="9" y1="10" x2="9" y2="20"/>
-              <line x1="15" y1="10" x2="15" y2="20"/>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="btn-settings" title="设置" aria-label="设置" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </button>
-        </div>
+  <div id="app" class="app-shell">
+    <!-- 桌面端左侧固定导航栏（方案 B） -->
+    <aside class="d-sidebar" aria-label="主导航">
+      <div class="brand d-brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#07c160"/>
+          <path d="M8 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M13.6 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M8.2 14.3c1 1.6 2.3 2.3 3.8 2.3s2.8-.7 3.8-2.3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">乐子收集器</span>
       </div>
+
+      <nav class="d-nav" role="tablist" aria-label="浏览视图">
+        <button type="button" role="tab" data-tab="home" class="d-nav-item active" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M5 10.5V20h14v-9.5"/></svg>
+          <span>未读</span>
+          <span class="nav-badge" data-unseen-badge hidden></span>
+        </button>
+        <button type="button" role="tab" data-tab="latest" class="d-nav-item" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span>全部</span>
+        </button>
+        <button type="button" role="tab" data-tab="fav" class="d-nav-item" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>收藏</span>
+        </button>
+        <button type="button" id="btn-recent-d" class="d-nav-item">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>刚看过</span>
+          <span class="nav-badge muted" data-recent-badge hidden></span>
+        </button>
+      </nav>
+
+      <div class="d-side-actions">
+        <button type="button" id="btn-refresh-d" class="d-action-btn primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>换一批 / 刷新</span>
+        </button>
+        <button type="button" id="btn-boss-d" class="d-action-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
+          <span>老板键 (Esc)</span>
+        </button>
+      </div>
+
+      <div class="d-side-foot">
+        <label class="side-switch">
+          <input type="checkbox" data-setting="stealth">
+          <span>摸鱼模糊</span>
+        </label>
+        <label class="side-switch">
+          <input type="checkbox" data-setting="disguise">
+          <span>伪装成 Excel</span>
+        </label>
+        <div class="sidebar-stats" data-stats-line>加载统计中…</div>
+      </div>
+    </aside>
+
+    <!-- 移动端极简自动隐藏顶栏（方案 A） -->
+    <header class="m-topbar" id="m-topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#07c160"/>
+          <path d="M8 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M13.6 10.2c0-.7.6-1.2 1.2-1.2s1.2.5 1.2 1.2M8.2 14.3c1 1.6 2.3 2.3 3.8 2.3s2.8-.7 3.8-2.3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text" id="m-title">乐子 · 未读</span>
+      </div>
+      <div class="m-top-actions">
+        <button type="button" id="btn-recent-m" class="m-pill-btn" hidden>
+          <span>刚看过</span>
+          <span class="m-pill-count" data-recent-badge></span>
+        </button>
+        <button type="button" id="btn-boss-m" class="icon-btn" title="老板键" aria-label="老板键">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <div class="main-wrap">
+      <header class="d-header">
+        <div class="d-header-left">
+          <h1 class="d-title" id="d-title">未读推荐</h1>
+          <span class="d-sub" id="d-sub">看过自动归档，不会在未读重复出现</span>
+        </div>
+        <div class="d-header-right">
+          <div class="layout-switch" role="group" aria-label="桌面排版">
+            <button type="button" id="btn-layout-masonry" class="layout-btn active" title="多列瀑布流">瀑布流</button>
+            <button type="button" id="btn-layout-single" class="layout-btn" title="居中单列阅读">单列</button>
+          </div>
+          <span class="kbd-hint" title="键盘快捷键">J/K 切换 · L 好笑 · S 收藏 · X 跳过</span>
+          <button type="button" id="btn-next-batch-d" class="header-refresh-btn">换一批</button>
+        </div>
+      </header>
 
       <div class="chips-bar" id="chips-bar" hidden>
         <div class="chips" id="chips"></div>
       </div>
-    </header>
 
-    <div class="settings" id="settings" hidden>
+      <main id="feed" class="feed" aria-live="polite"></main>
+      <div id="feed-status" class="feed-status"></div>
+      <div id="sentinel" class="sentinel"></div>
+    </div>
+
+    <!-- 移动端大拇指区悬浮「换一批」 -->
+    <button type="button" id="fab-refresh" class="fab-refresh" title="换一批 / 刷新" aria-label="换一批">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      <span>换一批</span>
+    </button>
+
+    <!-- 移动端底部固定导航栏 -->
+    <nav class="m-bottomnav" role="tablist" aria-label="底部导航">
+      <button type="button" role="tab" data-tab="home" class="m-nav-btn active" aria-selected="true">
+        <span class="m-nav-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M5 10.5V20h14v-9.5"/></svg>
+          <span class="m-nav-badge" data-unseen-badge hidden></span>
+        </span>
+        <span class="m-nav-label">未读</span>
+      </button>
+      <button type="button" role="tab" data-tab="latest" class="m-nav-btn" aria-selected="false">
+        <span class="m-nav-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+        </span>
+        <span class="m-nav-label">全部</span>
+      </button>
+      <button type="button" role="tab" data-tab="fav" class="m-nav-btn" aria-selected="false">
+        <span class="m-nav-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </span>
+        <span class="m-nav-label">收藏</span>
+      </button>
+      <button type="button" id="btn-settings-m" class="m-nav-btn" aria-expanded="false">
+        <span class="m-nav-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span class="m-nav-label">设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 移动端设置抽屉 -->
+  <div id="settings" class="settings-sheet" hidden role="dialog" aria-modal="true" aria-label="设置">
+    <div id="settings-backdrop" class="sheet-backdrop"></div>
+    <div class="settings-panel">
+      <div class="modal-head">
+        <span class="modal-title">设置与状态</span>
+        <button type="button" class="modal-close" id="settings-close" aria-label="关闭">✕</button>
+      </div>
       <label class="setting">
         <input type="checkbox" data-setting="stealth">
         <span><b>摸鱼模式</b><small>图片和视频先模糊，悬停或轻点才显示；视频保持静音</small></span>
@@ -70,20 +168,34 @@
         <input type="checkbox" data-setting="disguise">
         <span><b>伪装标题</b><small>标签页显示成「工作簿1 - Excel」</small></span>
       </label>
-      <div class="setting-foot"><span id="stats-line">加载统计中…</span></div>
-    </div>
-
-    <section id="list-view" class="list-view">
-      <div id="home-bar" class="home-bar">
-        <span>未读推荐 · 看过自动归档不再重复</span>
-        <button type="button" id="btn-next-batch" class="home-bar-btn">换一批</button>
+      <div class="setting-foot">
+        <span data-stats-line>加载统计中…</span>
       </div>
-      <main id="feed" class="feed" aria-live="polite"></main>
-      <div id="feed-status" class="feed-status"></div>
-      <div id="sentinel" class="sentinel"></div>
-    </section>
+    </div>
   </div>
 
+  <!-- 居中详情弹窗（桌面瀑布流点击详情 / 查看完整评论） -->
+  <div id="detail-modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="帖子详情">
+    <div id="detail-backdrop" class="modal-backdrop"></div>
+    <div class="modal-card detail-card">
+      <button type="button" class="modal-close detail-close" id="detail-close" aria-label="关闭">✕</button>
+      <div id="detail-body" class="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- 「刚看过」会话回顾抽屉/弹窗 -->
+  <div id="recent-modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="刚看过">
+    <div id="recent-backdrop" class="modal-backdrop"></div>
+    <div class="modal-card recent-card">
+      <div class="modal-head">
+        <span class="modal-title">刚看过（本次会话已归档）</span>
+        <button type="button" class="modal-close" id="recent-close" aria-label="关闭">✕</button>
+      </div>
+      <div id="recent-body" class="recent-body"></div>
+    </div>
+  </div>
+
+  <!-- 统一媒体灯箱（大图 & 视频） -->
   <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="媒体查看器">
     <div id="lb-stage" class="lb-stage">
       <img id="lb-img" alt="" hidden>
