@@ -277,6 +277,8 @@ function stealthGate(el) {
 
 // ---------------------------------------------------------------- 自适应瀑布流布局管理（方案 B）
 
+let isRelayouting = false;
+
 function getColumnCount() {
   if (innerWidth < 900 || state.desktopLayout === 'single') return 1;
   return innerWidth >= 1360 ? 3 : 2;
@@ -285,7 +287,9 @@ function getColumnCount() {
 function applyDesktopLayoutButtons() {
   const isMasonry = state.desktopLayout === 'masonry';
   els.btnLayoutMasonry.classList.toggle('active', isMasonry);
+  els.btnLayoutMasonry.setAttribute('aria-pressed', String(isMasonry));
   els.btnLayoutSingle.classList.toggle('active', !isMasonry);
+  els.btnLayoutSingle.setAttribute('aria-pressed', String(!isMasonry));
 }
 
 function getShortestColumn() {
@@ -302,20 +306,53 @@ function getShortestColumn() {
   return best;
 }
 
-function relayoutFeed() {
+function findViewportAnchorCard() {
+  for (const entry of state.cards) {
+    const rect = entry.el.getBoundingClientRect();
+    if (rect.bottom > 70 && rect.top < innerHeight) {
+      return { el: entry.el, top: rect.top };
+    }
+  }
+  return null;
+}
+
+function relayoutFeed({ preserveAnchor = false } = {}) {
+  const anchor = preserveAnchor && scrollY > 80 ? findViewportAnchorCard() : null;
+  isRelayouting = true;
+  seenIO.disconnect();
+
   const cols = getColumnCount();
   state.activeCols = cols;
-  els.feed.className = `feed ${cols > 1 ? 'is-masonry' : 'is-single'}`;
+  els.feed.className = `feed ${cols > 1 ? `is-masonry cols-${cols}` : 'is-single cols-1'}`;
   if (cols > 1) {
     const colEls = [];
     for (let i = 0; i < cols; i++) colEls.push(h('div', { class: 'masonry-col' }));
     els.feed.replaceChildren(...colEls);
+    void els.feed.offsetHeight;
     for (const entry of state.cards) {
       getShortestColumn()?.append(entry.el);
     }
   } else {
     els.feed.replaceChildren(...state.cards.map((c) => c.el));
   }
+
+  for (const entry of state.cards) seenIO.observe(entry.el);
+
+  requestAnimationFrame(() => {
+    if (anchor?.el?.isConnected) {
+      const nextTop = anchor.el.getBoundingClientRect().top;
+      const targetY = Math.max(0, scrollY + nextTop - anchor.top);
+      try {
+        scrollTo({ top: targetY, behavior: 'instant' });
+      } catch {
+        scrollTo(0, targetY);
+      }
+    }
+    isRelayouting = false;
+    if (!state.done && !state.loading && els.sentinel.getBoundingClientRect().top < innerHeight + 800) {
+      loadMore();
+    }
+  });
 }
 
 let resizeTimer;
@@ -930,6 +967,7 @@ let flushTimer = null;
 
 const seenIO = new IntersectionObserver(
   (entries) => {
+    if (isRelayouting) return;
     const isUnseenFeed = state.tab === 'home';
     const dwellMs = isUnseenFeed ? 900 : 1200;
     for (const e of entries) {
@@ -1248,10 +1286,13 @@ function refresh() {
 // ---------------------------------------------------------------- 桌面排版切换 & 键盘焦点
 
 function setDesktopLayout(mode) {
-  state.desktopLayout = mode === 'single' ? 'single' : 'masonry';
+  const next = mode === 'single' ? 'single' : 'masonry';
+  const changed = next !== state.desktopLayout;
+  state.desktopLayout = next;
   localStorage.setItem(LAYOUT_KEY, state.desktopLayout);
   applyDesktopLayoutButtons();
-  relayoutFeed();
+  relayoutFeed({ preserveAnchor: true });
+  if (changed) toast(next === 'single' ? '已切换为单列阅读' : '已切换为瀑布流');
 }
 
 els.btnLayoutMasonry.addEventListener('click', () => setDesktopLayout('masonry'));

@@ -254,7 +254,6 @@ body.boss-on #app { visibility: hidden; }
     color: var(--muted);
     white-space: nowrap;
   }
-  @media (max-width: 1120px) { .kbd-hint { display: none; } }
 
   .header-refresh-btn {
     border: 1px solid var(--line);
@@ -275,9 +274,8 @@ body.boss-on #app { visibility: hidden; }
     gap: 14px;
     align-items: start;
   }
-  @media (min-width: 1360px) {
-    .feed.is-masonry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
+  .feed.is-masonry.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feed.is-masonry.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .masonry-col {
     display: flex;
     flex-direction: column;
@@ -288,15 +286,20 @@ body.boss-on #app { visibility: hidden; }
   /* 桌面单列切换模式 */
   .feed.is-single {
     max-width: 720px;
+    width: 100%;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 10px;
   }
-  .feed.is-single .card {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 260px;
-  }
+}
+
+@media (min-width: 900px) and (max-width: 1120px) {
+  .kbd-hint { display: none; }
+}
+
+@media (min-width: 1360px) {
+  .feed.is-masonry { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ---------- 移动端布局（< 900px，方案 A：自动隐藏顶栏 + 单手底部导航 + 大拇指换一批） ---------- */
@@ -349,13 +352,6 @@ body.boss-on #app { visibility: hidden; }
     flex-direction: column;
     gap: 8px;
     padding-top: 6px;
-  }
-  @media (min-width: 640px) {
-    .main-wrap { max-width: 680px; margin: 0 auto; padding: 6px 12px calc(78px + env(safe-area-inset-bottom)); }
-  }
-  @media (max-width: 639px) {
-    .feed { gap: 6px; padding-top: 0; }
-    .card { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
   }
   .feed .card {
     content-visibility: auto;
@@ -429,6 +425,15 @@ body.boss-on #app { visibility: hidden; }
     text-align: center;
     font-weight: 600;
   }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .main-wrap { max-width: 680px; margin: 0 auto; padding: 6px 12px calc(78px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 639px) {
+  .feed { gap: 6px; padding-top: 0; }
+  .card { border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; }
 }
 
 /* ---------- 频道筛选条 ---------- */
